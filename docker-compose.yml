@@ -1,0 +1,16 @@
+# Local development database. Port 5433 on the host to avoid clashing with a local Postgres.
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: brioche
+      POSTGRES_PASSWORD: brioche
+      POSTGRES_DB: brioche
+    ports:
+      - "5433:5432"
+    volumes:
+      - brioche_pg:/var/lib/postgresql/data
+
+volumes:
+  brioche_pg:

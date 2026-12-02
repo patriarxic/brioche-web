@@ -33,6 +33,7 @@ function bakery(locale: Locale, settings: SiteSettings) {
     telephone: settings.phoneE164,
     ...(settings.email ? { email: settings.email } : {}),
     priceRange: '€',
+    servesCuisine: ['Bakery', 'Coffee', 'Brunch'],
     currenciesAccepted: 'EUR',
     address: {
       '@type': 'PostalAddress',

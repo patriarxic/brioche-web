@@ -1,10 +1,8 @@
-'use client'
-
 import { getDictionary } from '@/i18n/dictionaries'
 import type { Locale, OpeningDay } from '@/lib/types'
-import { athensClock, dayRange, groupHours, WEEK_ORDER } from './hours'
+import { dayRange, groupHours, WEEK_ORDER } from './hours'
 import styles from './HoursTable.module.css'
-import { useNow } from './useNow'
+import { HoursToday } from './HoursToday'
 
 type Props = {
   hours: OpeningDay[]
@@ -15,18 +13,18 @@ type Props = {
   caption?: string
 }
 
-/** Opening hours; today's row is highlighted once the client knows the Athens date. */
+/**
+ * Opening hours, fully server-rendered. Today's row is highlighted by the tiny `HoursToday` leaf
+ * once the client knows the Athens date (static HTML cannot know it).
+ */
 export function HoursTable({ hours, locale, variant = 'full', tone = 'paper', caption }: Props) {
   const t = getDictionary(locale)
-  const now = useNow()
-  const today = now ? athensClock(now).day : null
-
   const rows =
     variant === 'grouped'
       ? groupHours(hours).map((g) => ({
           key: g.days.join('-'),
           label: dayRange(g.days, g.days.length > 1 ? t.daysShort : t.days),
-          isToday: today !== null && g.days.includes(today),
+          days: g.days,
           closed: g.closed,
           open: g.open,
           close: g.close,
@@ -36,7 +34,7 @@ export function HoursTable({ hours, locale, variant = 'full', tone = 'paper', ca
           return {
             key: String(d),
             label: t.days[d],
-            isToday: today === d,
+            days: [d],
             closed: !h || h.closed,
             open: h?.open,
             close: h?.close,
@@ -44,29 +42,36 @@ export function HoursTable({ hours, locale, variant = 'full', tone = 'paper', ca
         })
 
   return (
-    <table className={[styles.table, styles[tone], styles[variant]].join(' ')}>
-      {caption && <caption className="visually-hidden">{caption}</caption>}
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r.key} className={r.isToday ? styles.today : undefined} aria-current={r.isToday ? 'date' : undefined}>
-            <th scope="row">
-              <span>{r.label}</span>
-              {r.isToday && variant === 'full' && <span className={styles.badge}>{t.contact.today}</span>}
-            </th>
-            <td className="tabular">
-              {r.closed ? (
-                <span className={styles.closed}>{t.contact.closed}</span>
-              ) : (
-                <>
-                  {r.open}
-                  <span className={styles.dash}>–</span>
-                  {r.close}
-                </>
-              )}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <>
+      <table className={[styles.table, styles[tone], styles[variant]].join(' ')}>
+        {caption && <caption className="visually-hidden">{caption}</caption>}
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.key} data-days={r.days.join(',')}>
+              <th scope="row">
+                <span>{r.label}</span>
+                {variant === 'full' && (
+                  <span className={styles.badge} data-today-badge hidden>
+                    {t.contact.today}
+                  </span>
+                )}
+              </th>
+              <td className="tabular">
+                {r.closed ? (
+                  <span className={styles.closed}>{t.contact.closed}</span>
+                ) : (
+                  <>
+                    {r.open}
+                    <span className={styles.dash}>–</span>
+                    {r.close}
+                  </>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <HoursToday todayClass={styles.today} />
+    </>
   )
 }

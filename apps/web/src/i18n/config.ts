@@ -36,6 +36,8 @@ export function stripLocale(pathname: string): string {
   return rest === '/' ? '' : rest.replace(/\/$/, '')
 }
 
+/** Canonical origin. Tolerates a missing scheme or trailing slash in `NEXT_PUBLIC_SITE_URL`. */
 export function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://briochexanthi.com').replace(/\/$/, '')
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || '').trim() || 'https://briochexanthi.com'
+  return (/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).replace(/\/+$/, '')
 }

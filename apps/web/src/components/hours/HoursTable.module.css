@@ -98,3 +98,7 @@
 .grouped td {
   padding: 0.55rem 0.9rem;
 }
+
+.badge[hidden] {
+  display: none;
+}

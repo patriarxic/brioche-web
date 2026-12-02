@@ -42,6 +42,8 @@ export default buildConfig({
   },
   collections: [Categories, MenuItems, OptionGroups, Media, Users],
   globals: [SiteSettings],
+  // The admin uses REST; nothing consumes GraphQL.
+  graphQL: { disable: true },
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

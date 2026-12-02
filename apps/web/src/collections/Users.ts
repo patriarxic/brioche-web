@@ -6,6 +6,9 @@ export const Users: CollectionConfig = {
     useAsTitle: 'email',
     group: 'Admin',
   },
-  auth: true,
+  auth: {
+    // Secure cookies need https; production sits behind the Cloudflare tunnel, local dev is plain http.
+    cookies: { secure: process.env.NODE_ENV === 'production', sameSite: 'Lax' },
+  },
   fields: [],
 }

@@ -20,7 +20,7 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    mimeTypes: ['image/*'],
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
     imageSizes: [
       { name: 'card', width: 640, height: undefined },
       { name: 'large', width: 1280, height: undefined },

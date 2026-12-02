@@ -10,7 +10,9 @@
 # nothing compiles on the server. deploy.sh pulls a new image when there is one.
 #
 # brioche.env (0600, never in git) holds the secrets:
-#   POSTGRES_PASSWORD, DATABASE_URL, PAYLOAD_SECRET, NEXT_PUBLIC_SITE_URL
+#   POSTGRES_PASSWORD, DATABASE_URL, PAYLOAD_SECRET
+# (NEXT_PUBLIC_SITE_URL is not a runtime variable: it is inlined at build time, so a
+# different domain is set with the NEXT_PUBLIC_SITE_URL build argument in CI.)
 #
 #   ssh ugi-patriarxic 'cd ~/stacks/brioche && docker compose up -d'
 
@@ -29,10 +31,12 @@ services:
     volumes:
       # Images uploaded in the admin. Owned by uid 1000, the user the app runs as.
       - ./media:/app/apps/web/media
-    # Faces the public internet: no root, no capabilities, no privilege gain.
-    # The root filesystem stays writable because Next writes its page cache next
-    # to the server bundle; that cache is rebuilt from the database after a redeploy.
+    # Faces the public internet: no root, no capabilities, no privilege gain, and a
+    # read-only root filesystem. The only writable paths are the uploads folder above
+    # and the in-memory (tmpfs) page cache, which is rebuilt from the database after
+    # every start, so an admin edit can never be "forgotten" across a restart.
     user: "1000:1000"
+    read_only: true
     cap_drop:
       - ALL
     security_opt:
@@ -40,14 +44,21 @@ services:
     init: true
     tmpfs:
       - /tmp
+      - /app/apps/web/.next/cache:uid=1000,gid=1000
+      - /app/apps/web/.next/server/route-cache:uid=1000,gid=1000
     pids_limit: 256
     mem_limit: 1g
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/robots.txt').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
-      timeout: 5s
+      timeout: 10s
       retries: 3
-      start_period: 20s
+      start_period: 30s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
     labels:
       managed-by: patriarxis
       purpose: "briochexanthi.com website and CMS"
@@ -74,6 +85,11 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
     labels:
       managed-by: patriarxis
       purpose: "database for brioche-site"
@@ -85,3 +101,5 @@ networks:
     external: true
   internal:
     name: brioche_internal
+    # No route to the internet: the database can only talk to the site.
+    internal: true

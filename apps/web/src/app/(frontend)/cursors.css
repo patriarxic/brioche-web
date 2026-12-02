@@ -1,0 +1,210 @@
+/*
+ * Brioche cursors — "baker's tools": a rolling pin for the arrow, an oven mitt for the hand, a
+ * grissino for the I-beam, a coffee cup for waiting. Drawn in packages/brand/assets/cursors (32 × 32
+ * SVG, hotspot in each file's data-hotspot) and rendered to 1x / 2x PNG by the brand `sync` script
+ * into /brand/cursors. Frontend only: the Payload admin never loads this file.
+ *
+ * - Only for a fine, hovering primary pointer, so touch devices never apply or download them; never
+ *   under forced colours or a raised-contrast preference (system cursors are the accessible choice).
+ * - Every value ends with the matching native keyword, so a browser that refuses the image falls
+ *   back to the system cursor of the same meaning.
+ * - The values live in custom properties. A var() that turns out invalid when computed makes the
+ *   property `unset` (it does not fall back to an earlier declaration), so the image-set() forms
+ *   are only defined where @supports proves the browser accepts them inside `cursor`; elsewhere
+ *   the plain 1x url() stands. Hotspots are in CSS px of the 32 × 32 design.
+ * - States are applied by semantics with zero-specificity :where() rules, later rules winning, so
+ *   a component can still override with one class; component CSS uses var(--cursor-*, keyword).
+ */
+
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root {
+    --cursor-default: url('/brand/cursors/default.png') 3 3, default;
+    --cursor-pointer: url('/brand/cursors/pointer.png') 14 3, pointer;
+    --cursor-grab: url('/brand/cursors/grab.png') 16 14, grab;
+    --cursor-grabbing: url('/brand/cursors/grabbing.png') 16 14, grabbing;
+    --cursor-text: url('/brand/cursors/text.png') 16 16, text;
+    --cursor-not-allowed: url('/brand/cursors/not-allowed.png') 3 3, not-allowed;
+    --cursor-wait: url('/brand/cursors/wait.png') 16 16, wait;
+    --cursor-progress: url('/brand/cursors/progress.png') 3 3, progress;
+    --cursor-help: url('/brand/cursors/help.png') 3 3, help;
+  }
+
+  /* older WebKit / Blink: prefixed resolution sets */
+  @supports (cursor: -webkit-image-set(url('/brand/cursors/default.png') 1x) 1 1, auto) {
+    :root {
+      --cursor-default:
+        -webkit-image-set(
+            url('/brand/cursors/default.png') 1x,
+            url('/brand/cursors/default@2x.png') 2x
+          )
+          3 3,
+        default;
+      --cursor-pointer:
+        -webkit-image-set(
+            url('/brand/cursors/pointer.png') 1x,
+            url('/brand/cursors/pointer@2x.png') 2x
+          )
+          14 3,
+        pointer;
+      --cursor-grab:
+        -webkit-image-set(url('/brand/cursors/grab.png') 1x, url('/brand/cursors/grab@2x.png') 2x)
+          16 14,
+        grab;
+      --cursor-grabbing:
+        -webkit-image-set(
+            url('/brand/cursors/grabbing.png') 1x,
+            url('/brand/cursors/grabbing@2x.png') 2x
+          )
+          16 14,
+        grabbing;
+      --cursor-text:
+        -webkit-image-set(url('/brand/cursors/text.png') 1x, url('/brand/cursors/text@2x.png') 2x)
+          16 16,
+        text;
+      --cursor-not-allowed:
+        -webkit-image-set(
+            url('/brand/cursors/not-allowed.png') 1x,
+            url('/brand/cursors/not-allowed@2x.png') 2x
+          )
+          3 3,
+        not-allowed;
+      --cursor-wait:
+        -webkit-image-set(url('/brand/cursors/wait.png') 1x, url('/brand/cursors/wait@2x.png') 2x)
+          16 16,
+        wait;
+      --cursor-progress:
+        -webkit-image-set(
+            url('/brand/cursors/progress.png') 1x,
+            url('/brand/cursors/progress@2x.png') 2x
+          )
+          3 3,
+        progress;
+      --cursor-help:
+        -webkit-image-set(url('/brand/cursors/help.png') 1x, url('/brand/cursors/help@2x.png') 2x) 3
+          3,
+        help;
+    }
+  }
+
+  /* current engines: the standard form */
+  @supports (cursor: image-set(url('/brand/cursors/default.png') 1x) 1 1, auto) {
+    :root {
+      --cursor-default:
+        image-set(url('/brand/cursors/default.png') 1x, url('/brand/cursors/default@2x.png') 2x) 3 3,
+        default;
+      --cursor-pointer:
+        image-set(url('/brand/cursors/pointer.png') 1x, url('/brand/cursors/pointer@2x.png') 2x) 14
+          3,
+        pointer;
+      --cursor-grab:
+        image-set(url('/brand/cursors/grab.png') 1x, url('/brand/cursors/grab@2x.png') 2x) 16 14,
+        grab;
+      --cursor-grabbing:
+        image-set(url('/brand/cursors/grabbing.png') 1x, url('/brand/cursors/grabbing@2x.png') 2x)
+          16 14,
+        grabbing;
+      --cursor-text:
+        image-set(url('/brand/cursors/text.png') 1x, url('/brand/cursors/text@2x.png') 2x) 16 16,
+        text;
+      --cursor-not-allowed:
+        image-set(
+            url('/brand/cursors/not-allowed.png') 1x,
+            url('/brand/cursors/not-allowed@2x.png') 2x
+          )
+          3 3,
+        not-allowed;
+      --cursor-wait:
+        image-set(url('/brand/cursors/wait.png') 1x, url('/brand/cursors/wait@2x.png') 2x) 16 16,
+        wait;
+      --cursor-progress:
+        image-set(url('/brand/cursors/progress.png') 1x, url('/brand/cursors/progress@2x.png') 2x) 3
+          3,
+        progress;
+      --cursor-help:
+        image-set(url('/brand/cursors/help.png') 1x, url('/brand/cursors/help@2x.png') 2x) 3 3, help;
+    }
+  }
+
+  /* ---------- applied by meaning (later rules win) ---------- */
+
+  html {
+    cursor: var(--cursor-default);
+  }
+
+  /* things you can press — including the pokable bits of the hero shopfront */
+  :where(
+    a[href],
+    area[href],
+    button,
+    summary,
+    label[for],
+    select,
+    [role='button'],
+    [role='link'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='option'],
+    input:is(
+      [type='checkbox'],
+      [type='radio'],
+      [type='submit'],
+      [type='button'],
+      [type='reset'],
+      [type='file'],
+      [type='color'],
+      [type='range'],
+      [type='image']
+    ),
+    .clickable,
+    [data-poke],
+    [data-door],
+    [data-rustle]
+  ) {
+    cursor: var(--cursor-pointer);
+  }
+
+  /* text you type into, and running prose you might select and copy */
+  :where(
+    input:not([type]),
+    input:is(
+      [type='text'],
+      [type='search'],
+      [type='email'],
+      [type='tel'],
+      [type='url'],
+      [type='password'],
+      [type='number']
+    ),
+    textarea,
+    [contenteditable]:not([contenteditable='false']),
+    address,
+    article :is(p, li, h2, h3, h4, blockquote, dd, dt, figcaption)
+  ) {
+    cursor: var(--cursor-text);
+  }
+
+  /* a tooltip on plain text */
+  :where(abbr, dfn, p, span, time)[title] {
+    cursor: var(--cursor-help);
+  }
+
+  /* draggable things (none on the site yet; kept so a future one is covered) */
+  :where([draggable='true']) {
+    cursor: var(--cursor-grab);
+  }
+
+  :where([draggable='true']):active {
+    cursor: var(--cursor-grabbing);
+  }
+
+  /* working in the background: still usable, so the pin stays with a cup beside it */
+  :where([aria-busy='true']) {
+    cursor: var(--cursor-progress);
+  }
+
+  /* not available — last, so it beats every state above, for the control and its insides */
+  :where(:disabled, [aria-disabled='true'], .is-disabled),
+  :where(:disabled, [aria-disabled='true'], .is-disabled) * {
+    cursor: var(--cursor-not-allowed);
+  }
+}

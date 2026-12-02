@@ -1,0 +1,61 @@
+.wrap {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--c-ground);
+  color: var(--c-on-ground);
+  padding-block: clamp(4rem, 3rem + 6vw, 8rem);
+}
+
+.pattern {
+  --pattern-color: var(--c-ground-soft);
+  --pattern-size: 56rem;
+  inset: 45% 0 0;
+  z-index: -1;
+}
+
+.inner {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.pin {
+  width: min(70vw, 22rem);
+  height: auto;
+  margin-bottom: 1rem;
+  animation: roll 3.5s var(--ease) infinite alternate;
+}
+
+@keyframes roll {
+  from {
+    transform: translateX(-6%) rotate(-3deg);
+  }
+  to {
+    transform: translateX(6%) rotate(3deg);
+  }
+}
+
+.eyebrow {
+  color: var(--c-gold-text);
+}
+
+.title {
+  max-width: 16ch;
+  font-size: clamp(2.25rem, 1.2rem + 4.5vw, 5rem);
+}
+
+.text {
+  max-width: 36ch;
+  font-size: var(--fs-md);
+  color: var(--c-on-ground-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}

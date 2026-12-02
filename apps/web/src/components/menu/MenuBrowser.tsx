@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 
 import { CloseIcon, PlusIcon, SearchIcon, SECTION_ICONS } from '@/components/icons'
 import { getDictionary } from '@/i18n/dictionaries'
@@ -11,7 +11,13 @@ import { ItemSheet } from './ItemSheet'
 import styles from './Menu.module.css'
 import { displayPrice, groupBySection, sectionAnchor, type SectionGroup } from './model'
 
-type Props = { menu: MenuCategory[]; locale: Locale; deliveryLinks: DeliveryLink[] }
+type Props = {
+  menu: MenuCategory[]
+  locale: Locale
+  deliveryLinks: DeliveryLink[]
+  /** Decorative cut-out cluster drawn in each section banner (server-rendered, so its data stays out of this bundle). */
+  bannerBlob: ReactNode
+}
 
 type Active = { section: MenuSection; slug: string }
 
@@ -22,7 +28,7 @@ const prefersReducedMotion = () =>
  * The full menu, server-rendered for SEO and enhanced on the client with a sticky two-level
  * navigation (sections → categories) with scroll-spy, instant search and an options sheet.
  */
-export function MenuBrowser({ menu, locale, deliveryLinks }: Props) {
+export function MenuBrowser({ menu, locale, deliveryLinks, bannerBlob }: Props) {
   const t = getDictionary(locale)
   const groups = useMemo(() => groupBySection(menu), [menu])
 
@@ -373,7 +379,9 @@ export function MenuBrowser({ menu, locale, deliveryLinks }: Props) {
                 aria-labelledby={`${sectionAnchor(g.section)}-title`}
               >
                 <div className={styles.sectionBanner}>
-                  <div className={`blob ${styles.bannerBlob}`} aria-hidden />
+                  <div className={styles.bannerBlob} aria-hidden>
+                    {bannerBlob}
+                  </div>
                   <Icon className={styles.bannerIcon} />
                   <h2 id={`${sectionAnchor(g.section)}-title`} className={styles.bannerTitle}>
                     {t.sections[g.section].label}

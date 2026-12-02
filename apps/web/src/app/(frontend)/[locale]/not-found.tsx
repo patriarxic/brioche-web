@@ -4,6 +4,7 @@ import { locale as rootLocale } from 'next/root-params'
 import { RollingPin } from '@/components/brand/Logo'
 import { ArrowRight } from '@/components/icons'
 import styles from '@/components/layout/NotFound.module.css'
+import { PatternField } from '@/components/pattern'
 import { localePath, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 
@@ -12,7 +13,7 @@ export default async function NotFound() {
   const t = getDictionary(locale)
   return (
     <section className={styles.wrap} aria-labelledby="nf-title">
-      <div className={`pattern ${styles.pattern}`} aria-hidden />
+      <PatternField interactive className={styles.pattern} scale={56} width={150} height={38} />
       <div className={`container ${styles.inner}`}>
         <RollingPin className={styles.pin} />
         <p className={`eyebrow ${styles.eyebrow}`}>{t.notFound.eyebrow}</p>

@@ -8,8 +8,6 @@
 }
 
 .pattern {
-  --pattern-color: var(--c-ground-soft);
-  --pattern-size: 56rem;
   inset: 45% 0 0;
   z-index: -1;
 }

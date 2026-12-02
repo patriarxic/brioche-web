@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Logo } from '@/components/brand/Logo'
 import { OpenStatus } from '@/components/hours/OpenStatus'
 import { ArrowUpRight, FacebookIcon, InstagramIcon } from '@/components/icons'
+import { Pattern, PatternDefs } from '@/components/pattern'
 import { localePath } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { telHref } from '@/i18n/format'
@@ -16,7 +17,9 @@ export function SiteFooter({ locale, settings }: { locale: Locale; settings: Sit
 
   return (
     <footer className={styles.footer}>
-      <div className={`pattern ${styles.pattern}`} aria-hidden />
+      {/* The motif outlines every <Pattern> on the site draws with; the footer is on every page. */}
+      <PatternDefs />
+      <Pattern className={styles.pattern} scale={70} width={150} height={44} align="center" />
 
       <div className={`container ${styles.grid}`}>
         <div className={styles.brand}>

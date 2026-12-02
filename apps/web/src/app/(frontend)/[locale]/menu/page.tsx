@@ -4,6 +4,7 @@ import { MenuBrowser } from '@/components/menu/MenuBrowser'
 import styles from '@/components/menu/Menu.module.css'
 import { OpenStatus } from '@/components/hours/OpenStatus'
 import { MenuJsonLd } from '@/components/seo/JsonLd'
+import { Pattern, PatternField } from '@/components/pattern'
 import { LOCALES, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
@@ -30,7 +31,7 @@ export default async function MenuPage({ params }: Props) {
     <>
       <MenuJsonLd locale={locale} settings={settings} menu={menu} />
       <header className={styles.intro}>
-        <div className={`pattern ${styles.introPattern}`} aria-hidden />
+        <PatternField interactive className={styles.introPattern} scale={48} width={66} height={32} align="end" />
         <div className={`container ${styles.introInner}`}>
           <div>
             <p className={`eyebrow ${styles.introEyebrow}`}>{settings.tagline}</p>
@@ -42,7 +43,12 @@ export default async function MenuPage({ params }: Props) {
           </div>
         </div>
       </header>
-      <MenuBrowser menu={menu} locale={locale} deliveryLinks={settings.deliveryLinks} />
+      <MenuBrowser
+        menu={menu}
+        locale={locale}
+        deliveryLinks={settings.deliveryLinks}
+        bannerBlob={<Pattern variant="cluster" />}
+      />
     </>
   )
 }

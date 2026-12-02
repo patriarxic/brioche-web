@@ -8,12 +8,8 @@
 }
 
 .pattern {
-  --pattern-color: var(--c-ground-soft);
-  --pattern-size: 70rem;
   inset: 40% 0 0;
   z-index: -1;
-  -webkit-mask-position: center top;
-  mask-position: center top;
 }
 
 .grid {

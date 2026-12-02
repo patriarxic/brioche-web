@@ -8,8 +8,6 @@
 }
 
 .heroPattern {
-  --pattern-color: var(--c-ground-soft);
-  --pattern-size: 48rem;
   inset: 0 0 0 58%;
   z-index: -1;
 }

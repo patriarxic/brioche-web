@@ -10,12 +10,8 @@
 }
 
 .introPattern {
-  --pattern-color: var(--c-ground-soft);
-  --pattern-size: 48rem;
   inset: 0 0 0 55%;
   z-index: -1;
-  -webkit-mask-position: right top;
-  mask-position: right top;
 }
 
 @media (max-width: 47.99rem) {
@@ -463,7 +459,9 @@
 }
 
 .bannerBlob {
-  --pattern-color: var(--c-ground-soft);
+  position: absolute;
+  aspect-ratio: 2000 / 2900;
+  pointer-events: none;
   z-index: -1;
   width: clamp(9rem, 32%, 17rem);
   right: -2rem;

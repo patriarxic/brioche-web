@@ -4,6 +4,7 @@ import styles from '@/components/contact/Contact.module.css'
 import { HoursTable } from '@/components/hours/HoursTable'
 import { OpenStatus } from '@/components/hours/OpenStatus'
 import { ArrowUpRight, FacebookIcon, InstagramIcon, MailIcon, PhoneIcon, PinIcon } from '@/components/icons'
+import { PatternField } from '@/components/pattern'
 import { BakeryJsonLd } from '@/components/seo/JsonLd'
 import { LOCALES, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
@@ -34,7 +35,7 @@ export default async function ContactPage({ params }: Props) {
       <BakeryJsonLd locale={locale} settings={settings} />
 
       <header className={styles.hero}>
-        <div className={`pattern ${styles.heroPattern}`} aria-hidden />
+        <PatternField interactive className={styles.heroPattern} scale={48} width={72} height={38} />
         <div className={`container ${styles.heroInner}`}>
           <p className={`eyebrow ${styles.eyebrow}`}>{settings.tagline}</p>
           <h1 className={`display ${styles.title}`}>{t.contact.title}</h1>

@@ -327,24 +327,8 @@ button {
   background: rgb(41 69 53 / 0.05);
 }
 
-/* ---------- brand graphics (CSS masks so the colour is controllable) ---------- */
-
-.pattern {
-  position: absolute;
-  pointer-events: none;
-  background-color: var(--pattern-color, var(--c-ground-soft));
-  -webkit-mask: url('/brand/pattern-1.svg') 0 0 / var(--pattern-size, 64rem) auto repeat;
-  mask: url('/brand/pattern-1.svg') 0 0 / var(--pattern-size, 64rem) auto repeat;
-}
-
-.blob {
-  position: absolute;
-  pointer-events: none;
-  aspect-ratio: 2000 / 2900;
-  background-color: var(--pattern-color, var(--c-ground-soft));
-  -webkit-mask: url('/brand/pattern-2.svg') center / contain no-repeat;
-  mask: url('/brand/pattern-2.svg') center / contain no-repeat;
-}
+/* ---------- brand graphics ---------- */
+/* The cut-out pattern and the blob cluster are components now: see components/pattern. */
 
 .building {
   aspect-ratio: 2000 / 840;

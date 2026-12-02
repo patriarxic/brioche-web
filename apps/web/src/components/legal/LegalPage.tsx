@@ -1,3 +1,4 @@
+import { PatternField } from '@/components/pattern'
 import { LEGAL_UPDATED, type LegalDoc } from '@/content/legal'
 import { INTL_LOCALE } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
@@ -16,7 +17,7 @@ export function LegalPage({ doc, locale }: { doc: LegalDoc; locale: Locale }) {
   return (
     <>
       <header className={styles.hero}>
-        <div className={`pattern ${styles.heroPattern}`} aria-hidden />
+        <PatternField interactive className={styles.heroPattern} scale={48} width={72} height={38} />
         <div className={`container ${styles.heroInner}`}>
           <h1 className={`heading ${styles.title}`}>{doc.title}</h1>
           <p className={styles.updated}>

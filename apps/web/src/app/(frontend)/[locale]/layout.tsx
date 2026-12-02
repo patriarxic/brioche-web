@@ -74,7 +74,7 @@ export default async function RootLayout({
   const settings = await getSiteSettings(locale)
 
   return (
-    <html lang={locale} className={`${commissioner.variable} ${zenMaru.variable}`}>
+    <html lang={locale} data-scroll-behavior="smooth" className={`${commissioner.variable} ${zenMaru.variable}`}>
       <body>
         <a className="skip-link" href="#main">
           {t.skipToContent}

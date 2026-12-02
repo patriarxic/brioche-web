@@ -36,12 +36,15 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /app
 
 # The standalone output mirrors the workspace layout: /app/apps/web/server.js.
-COPY --from=build --chown=node:node /repo/apps/web/.next/standalone ./
-COPY --from=build --chown=node:node /repo/apps/web/.next/static ./apps/web/.next/static
-COPY --from=build --chown=node:node /repo/apps/web/public ./apps/web/public
+COPY --from=build /repo/apps/web/.next/standalone ./
+COPY --from=build /repo/apps/web/.next/static ./apps/web/.next/static
+COPY --from=build /repo/apps/web/public ./apps/web/public
 
-# Writable paths (mounted as volumes on the server): uploaded images and Next's page cache.
-RUN mkdir -p apps/web/media apps/web/.next/cache && chown -R node:node apps/web/media apps/web/.next/cache
+# Mount points for the only writable paths (see deploy/docker-compose.yml): uploaded images
+# (a volume) and Next's page cache (tmpfs, so it starts empty on every start). The app code
+# above stays owned by root: the user the app runs as cannot modify it.
+RUN mkdir -p apps/web/media apps/web/.next/cache apps/web/.next/server/route-cache \
+    && chown node:node apps/web/media apps/web/.next/cache apps/web/.next/server/route-cache
 
 USER node
 WORKDIR /app/apps/web

@@ -11,6 +11,7 @@ import { Categories } from './collections/Categories'
 import { OptionGroups } from './collections/OptionGroups'
 import { MenuItems } from './collections/MenuItems'
 import { SiteSettings } from './globals/SiteSettings'
+import { siteUrl } from '@/i18n/config'
 import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
@@ -45,6 +46,25 @@ export default buildConfig({
   // The admin uses REST; nothing consumes GraphQL.
   graphQL: { disable: true },
   editor: lexicalEditor(),
+  /*
+   * Origins allowed to send the admin login cookie: the Origin header must match one entry exactly
+   * (scheme + host + port). Requests without Origin pass only if the browser says Sec-Fetch-Site is
+   * same-origin/same-site/none. To serve the admin on another hostname, add its origin here.
+   */
+  csrf: [
+    ...new Set([
+      siteUrl(),
+      'https://briochexanthi.com',
+      'https://www.briochexanthi.com',
+      'https://brioche.patriarxis.com',
+      'http://127.0.0.1:8130',
+      'http://localhost:8130',
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+      'http://localhost:3100',
+      'http://127.0.0.1:3100',
+    ]),
+  ],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

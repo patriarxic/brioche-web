@@ -46,8 +46,24 @@ export function stripLocale(pathname: string): string {
   return rest === '/' ? '' : rest.replace(/\/$/, '')
 }
 
+/** The only host search engines may index. Any other host (staging, temporary) is served noindex. */
+export const PRODUCTION_HOST = 'briochexanthi.com'
+
+/**
+ * Whether this build may be indexed: true only when the site URL is the production host (or its
+ * www alias). Keep in sync with `isIndexable` in `next.config.ts`, which repeats the rule.
+ */
+export function isIndexable(): boolean {
+  try {
+    const host = new URL(siteUrl()).hostname.toLowerCase()
+    return host === PRODUCTION_HOST || host === `www.${PRODUCTION_HOST}`
+  } catch {
+    return false
+  }
+}
+
 /** Canonical origin. Tolerates a missing scheme or trailing slash in `NEXT_PUBLIC_SITE_URL`. */
 export function siteUrl(): string {
-  const raw = (process.env.NEXT_PUBLIC_SITE_URL || '').trim() || 'https://briochexanthi.com'
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || '').trim() || `https://${PRODUCTION_HOST}`
   return (/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).replace(/\/+$/, '')
 }

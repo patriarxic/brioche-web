@@ -7,7 +7,7 @@ import { Commissioner, Zen_Maru_Gothic } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
-import { isLocale, siteUrl, staticLocaleParams, toLocale } from '@/i18n/config'
+import { isIndexable, isLocale, siteUrl, staticLocaleParams, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getSiteSettings } from '@/lib/data'
 
@@ -51,6 +51,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     },
     manifest: '/manifest.webmanifest',
     formatDetection: { telephone: false },
+    // Not on the production host: no indexing. Pages inherit this (none of them set `robots`).
+    ...(isIndexable() ? {} : { robots: { index: false, follow: false } }),
   }
 }
 

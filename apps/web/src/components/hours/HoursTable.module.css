@@ -1,0 +1,100 @@
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-base);
+}
+
+.table th,
+.table td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--row-line);
+  vertical-align: middle;
+}
+
+.table tr:last-child th,
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table th {
+  text-align: left;
+  font-weight: 600;
+}
+
+.table th > span:first-child {
+  margin-right: 0.6rem;
+}
+
+.table td {
+  text-align: right;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.paper {
+  --row-line: var(--c-line);
+  color: var(--c-ink);
+}
+
+.ground {
+  --row-line: var(--c-line-on-ground);
+  color: var(--c-on-ground);
+}
+
+.dash {
+  margin-inline: 0.2em;
+  opacity: 0.6;
+}
+
+.closed {
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.today th,
+.today td {
+  border-bottom-color: transparent;
+}
+
+.paper .today th,
+.paper .today td {
+  background: var(--c-ground);
+  color: var(--c-on-ground);
+}
+
+.ground .today th,
+.ground .today td {
+  background: var(--gold-gradient-soft);
+  color: var(--brioche-forest-deep);
+}
+
+.today th {
+  border-radius: 999px 0 0 999px;
+}
+
+.today td {
+  border-radius: 0 999px 999px 0;
+}
+
+.today .closed {
+  opacity: 0.85;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  vertical-align: 0.1em;
+  background: var(--brioche-gold-light);
+  color: var(--brioche-forest-deep);
+}
+
+.grouped th,
+.grouped td {
+  padding: 0.55rem 0.9rem;
+}

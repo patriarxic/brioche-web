@@ -58,7 +58,16 @@ Saved changes appear on the site immediately.
 
 ## Deploying
 
-The app needs `DATABASE_URL`, `PAYLOAD_SECRET` and `NEXT_PUBLIC_SITE_URL`. Run
-`pnpm --filter @brioche/web payload migrate` against the production database before the first start
-and after schema changes. Uploaded images are stored in `apps/web/media` — use a persistent volume,
-or add a Payload storage adapter if hosting on a platform without one.
+Production runs as a Docker image on our own server.
+
+- **Build:** `.github/workflows/ci.yml` lints and typechecks every pull request and builds the image.
+  On `main` it publishes `ghcr.io/patriarxic/brioche-web` (`latest` and a tag per commit).
+- **Run:** `deploy/docker-compose.yml` is the server stack: the app, its own Postgres and a folder for
+  uploaded images. Secrets live in `brioche.env` on the server (`POSTGRES_PASSWORD`, `DATABASE_URL`,
+  `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`), never in git.
+- **Deploy:** `deploy/deploy.sh` runs from cron on the server, pulls a new image when there is one and
+  restarts the stack. To roll back, start the stack with `BRIOCHE_TAG=sha-<commit>`.
+- **Database:** migrations in `apps/web/src/migrations` are applied by the app on startup.
+
+The image is built without a database, so pages are rendered on first request and cached, then
+refreshed whenever content is saved in the admin.

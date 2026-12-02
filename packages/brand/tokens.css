@@ -1,0 +1,20 @@
+/* Brioche brand tokens — from Brioche-Brand-Guidelines.pdf and the printed collateral. */
+:root {
+  /* Greens */
+  --brioche-forest: #294535; /* primary brand green */
+  --brioche-forest-deep: #224332; /* darker ground, used behind the pattern */
+  --brioche-forest-soft: #2e4f39; /* tone-on-tone pattern on forest */
+  --brioche-sage: #3f675b; /* lighter pattern green (business card) */
+
+  /* Golds */
+  --brioche-gold-dark: #a87619;
+  --brioche-gold: #d6a244; /* midpoint of the logo gradient */
+  --brioche-gold-light: #fcc969;
+  --brioche-gold-gradient: linear-gradient(100deg, #a87619 0%, #fcc969 100%);
+
+  /* Neutrals */
+  --brioche-cream: #f7eee7; /* paper ground of the printed menu */
+  --brioche-cream-shade: #e6e0d8; /* pattern on cream */
+  --brioche-white: #ffffff;
+  --brioche-black: #000000;
+}

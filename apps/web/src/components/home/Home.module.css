@@ -8,8 +8,6 @@
 }
 
 .aboutPattern {
-  --pattern-color: var(--c-paper-shade);
-  --pattern-size: 56rem;
   inset: 0 0 auto;
   height: 70%;
   z-index: -2;
@@ -140,7 +138,9 @@
 }
 
 .cardBlob {
-  --pattern-color: var(--c-ground-soft);
+  position: absolute;
+  aspect-ratio: 2000 / 2900;
+  pointer-events: none;
   z-index: -1;
   width: 78%;
   right: -22%;
@@ -316,8 +316,6 @@
 }
 
 .visitPattern {
-  --pattern-color: var(--c-ground);
-  --pattern-size: 64rem;
   inset: 0;
   z-index: -1;
 }

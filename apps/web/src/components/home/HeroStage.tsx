@@ -1,150 +1,214 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 import { getOpenStatus } from '@/components/hours/hours'
 import { useNow } from '@/components/hours/useNow'
 import type { OpeningDay } from '@/lib/types'
 import styles from './Hero.module.css'
 
-/** Glass panes of building.svg (viewBox 2000×840): the door and the two shop windows. */
-const PANES = [
-  { x: 560, y: 476, w: 206, h: 298 },
-  { x: 888, y: 457, w: 279, h: 317 },
-  { x: 1181, y: 457, w: 266, h: 317 },
-]
+/** How far (artwork units) the pointer reaches the plants, and how far they lean (degrees). */
+const REACH = 240
+const MAX_LEAN = 13
 
-/** Where the light rests, as a fraction of the stage: in front of the shop door. */
-const REST_Y = 0.8
+type Plant = { el: SVGGElement; x: number; y: number; angle: number; vel: number; target: number }
 
 /**
- * The shopfront under its arch, at the foot of the hero. A warm light lives behind the line-art and
- * shows through it; it follows the pointer (or finger) and drifts with scroll. When the shop is
- * open right now, the windows are lit. Purely decorative: the hero text never depends on it.
+ * The stage at the foot of the hero. The artwork (Shopfront, server-rendered) is passed in as
+ * children; this adds the life that needs the client:
+ * - lights: the windows are lit while the shop is open right now (clock known only on the client);
+ * - the plants lean away from the pointer and rustle when brushed or tapped (spring, rAF, idle-stopping);
+ * - the door swings in on hover (or tap), sending its little sign swinging;
+ * - the goods in the window wobble, the rolling pin spins, the sparrow hops when poked;
+ * - ambient loops pause while the hero is off-screen.
+ * With reduced motion: no pointer physics; states still toggle, without animation.
  */
-export function HeroStage({ hours }: { hours: OpeningDay[] }) {
+export function HeroStage({ hours, children }: { hours: OpeningDay[]; children: ReactNode }) {
   const now = useNow()
   const status = now ? getOpenStatus(hours, now) : null
   const lights = status ? (status.state === 'closed' ? 'off' : 'on') : undefined
 
   const stageRef = useRef<HTMLDivElement>(null)
-  const lightRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const stage = stageRef.current
-    const light = lightRef.current
+    const svg = stage?.querySelector('svg')
     const hero = stage?.closest('section')
-    if (!stage || !light || !hero) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!stage || !svg || !hero) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const cleanups: (() => void)[] = []
+    const on = (target: EventTarget, type: string, fn: (e: PointerEvent) => void) => {
+      const handler = fn as EventListener
+      target.addEventListener(type, handler, { passive: true })
+      cleanups.push(() => target.removeEventListener(type, handler))
+    }
 
-    // Target and current offset of the light from its resting point, in px; plus scroll warmth.
-    const target = { x: 0, y: 0 }
-    const pos = { x: 0, y: 0 }
-    let scrollShift = 0
-    let frame = 0
-    let releaseTimer = 0
-
-    const tick = () => {
-      frame = 0
-      pos.x += (target.x - pos.x) * 0.075
-      pos.y += (target.y + scrollShift - pos.y) * 0.075
-      light.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0)`
-      if (Math.abs(target.x - pos.x) > 0.5 || Math.abs(target.y + scrollShift - pos.y) > 0.5) {
-        frame = requestAnimationFrame(tick)
+    /* ----- one-shot pokes: wobble / spin / hop ----- */
+    const poke = (el: Element) => {
+      if (!(el instanceof SVGElement) || el.dataset.poked !== undefined) return
+      el.dataset.poked = ''
+      const done = () => {
+        delete el.dataset.poked
+        window.clearTimeout(timer)
+        el.removeEventListener('animationend', onEnd)
       }
+      const onEnd = (e: Event) => {
+        // the sign's spin is on a child; the sparrow's idle loop never ends — any one-shot end will do
+        if ((e as AnimationEvent).animationName.match(/wobble|spin|hop/)) done()
+      }
+      el.addEventListener('animationend', onEnd)
+      const timer = window.setTimeout(done, reduced ? 300 : 1600)
     }
-    const kick = () => {
-      if (!frame) frame = requestAnimationFrame(tick)
+    stage.querySelectorAll('[data-poke]').forEach((el) => {
+      on(el, 'pointerenter', (e) => {
+        if (e.pointerType === 'mouse') poke(el)
+      })
+      on(el, 'pointerdown', () => poke(el))
+    })
+
+    /* ----- door ----- */
+    const door = stage.querySelector('[data-door]')
+    let doorTimer = 0
+    const setDoor = (open: boolean) => {
+      window.clearTimeout(doorTimer)
+      if ((stage.dataset.door === 'open') === open) return
+      stage.dataset.door = open ? 'open' : 'closed'
+    }
+    if (door) {
+      on(door, 'pointerenter', (e) => {
+        if (e.pointerType === 'mouse') setDoor(true)
+      })
+      on(door, 'pointerleave', (e) => {
+        if (e.pointerType === 'mouse') setDoor(false)
+      })
+      // touch and pen: a tap toggles; it closes again on its own after a while
+      on(door, 'click', (e) => {
+        // (older Safari fires a plain MouseEvent here: fall back to "can this device hover?")
+        const mouse = e.pointerType ? e.pointerType === 'mouse' : window.matchMedia('(hover: hover)').matches
+        if (mouse) return
+        const open = stage.dataset.door !== 'open'
+        setDoor(open)
+        if (open) doorTimer = window.setTimeout(() => setDoor(false), 4500)
+      })
+      cleanups.push(() => window.clearTimeout(doorTimer))
     }
 
-    const aim = (clientX: number, clientY: number) => {
-      const r = stage.getBoundingClientRect()
-      const cx = r.left + r.width / 2
-      const cy = r.top + r.height * REST_Y
-      // Visible width of the stage (it is wider than the viewport on phones).
-      const half = Math.min(r.width, window.innerWidth) * 0.42
-      target.x = Math.max(-half, Math.min(half, clientX - cx))
-      target.y = Math.max(-r.height * 0.55, Math.min(r.height * 0.12, (clientY - cy) * 0.6))
-      kick()
-    }
+    /* ----- pause ambient loops off-screen ----- */
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) delete stage.dataset.paused
+      else stage.dataset.paused = ''
+    })
+    io.observe(hero)
+    cleanups.push(() => io.disconnect())
 
-    const onMove = (e: PointerEvent) => {
-      window.clearTimeout(releaseTimer)
-      aim(e.clientX, e.clientY)
-    }
-    // A finger lifted (or the mouse leaving): drift home after a moment.
-    const onRelease = () => {
-      window.clearTimeout(releaseTimer)
-      releaseTimer = window.setTimeout(() => {
-        target.x = 0
-        target.y = 0
+    /* ----- plants: lean away from the pointer, rustle when brushed ----- */
+    if (!reduced) {
+      const plants: Plant[] = Array.from(stage.querySelectorAll<SVGGElement>('[data-bend]')).map((el) => ({
+        el,
+        x: Number(el.dataset.x),
+        y: Number(el.dataset.y),
+        angle: 0,
+        vel: 0,
+        target: 0,
+      }))
+      const byId = new Map(plants.map((p) => [p.el.dataset.bend, p]))
+      let pointer: { x: number; y: number } | null = null
+      let last = { x: 0, y: 0, t: 0 }
+      let frame = 0
+      let prevT = 0
+
+      const toArt = (e: PointerEvent) => {
+        const m = svg.getScreenCTM()
+        if (!m) return null
+        const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
+        return { x: p.x, y: p.y }
+      }
+
+      const tick = (t: number) => {
+        const dt = Math.min(3, prevT ? (t - prevT) / 16.67 : 1)
+        prevT = t
+        let moving = false
+        for (const p of plants) {
+          p.target = 0
+          if (pointer) {
+            const dx = p.x - pointer.x
+            const dy = (p.y - 90 - pointer.y) * 0.6
+            const d = Math.hypot(dx, dy)
+            if (d < REACH) {
+              const f = 1 - d / REACH
+              p.target = Math.sign(dx || 1) * MAX_LEAN * f * f * (2 - f)
+            }
+          }
+          // a soft, slightly under-damped spring
+          for (let i = 0; i < dt; i++) {
+            p.vel = (p.vel + (p.target - p.angle) * 0.055) * 0.88
+            p.angle += p.vel
+          }
+          p.el.style.transform = `rotate(${p.angle.toFixed(2)}deg)`
+          if (Math.abs(p.vel) > 0.01 || Math.abs(p.target - p.angle) > 0.02) moving = true
+        }
+        frame = moving ? requestAnimationFrame(tick) : 0
+        if (!frame) prevT = 0
+      }
+      const kick = () => {
+        if (!frame) frame = requestAnimationFrame(tick)
+      }
+
+      // brushing: a quick pass through a plant flicks it in the direction of travel
+      const brush = (pt: { x: number; y: number }, vx: number) => {
+        for (const p of plants) {
+          const d = Math.hypot(p.x - pt.x, (p.y - 90 - pt.y) * 0.6)
+          if (d < REACH * 0.7) p.vel += Math.max(-2.2, Math.min(2.2, vx * 0.05)) * (1 - d / (REACH * 0.7))
+        }
+      }
+
+      on(hero, 'pointermove', (e) => {
+        // touch moves only count while the finger is down (and the page is not scrolling)
+        if (e.pointerType !== 'mouse' && !e.buttons) return
+        const pt = toArt(e)
+        if (!pt) return
+        const now = e.timeStamp
+        if (pointer && now - last.t < 80 && now > last.t) {
+          brush(pt, ((pt.x - last.x) / (now - last.t)) * 16.67)
+        }
+        last = { x: pt.x, y: pt.y, t: now }
+        pointer = pt
         kick()
-      }, 1600)
+      })
+      const release = () => {
+        pointer = null
+        kick()
+      }
+      on(hero, 'pointerleave', release)
+      on(hero, 'pointercancel', release)
+      on(hero, 'pointerup', (e) => {
+        if (e.pointerType !== 'mouse') release()
+      })
+
+      // a tap in a planter shakes its plants
+      stage.querySelectorAll<SVGElement>('[data-rustle]').forEach((hit) => {
+        on(hit, 'pointerdown', (e) => {
+          const pt = toArt(e)
+          for (const id of [hit.dataset.rustle, hit.dataset.rustle2]) {
+            const p = id && byId.get(id)
+            if (p) p.vel += (pt && pt.x > p.x ? -1 : 1) * (2.4 + Math.random())
+          }
+          kick()
+        })
+      })
+
+      cleanups.push(() => {
+        if (frame) cancelAnimationFrame(frame)
+      })
     }
 
-    // Scrolling the hero away draws the light up into the arch, like the oven door opening.
-    const onScroll = () => {
-      const h = hero.offsetHeight || 1
-      const p = Math.min(1, Math.max(0, window.scrollY / h))
-      scrollShift = -p * stage.offsetHeight * 0.45
-      kick()
-    }
-
-    hero.addEventListener('pointermove', onMove, { passive: true })
-    hero.addEventListener('pointerdown', onMove, { passive: true })
-    hero.addEventListener('pointerleave', onRelease, { passive: true })
-    hero.addEventListener('pointerup', onRelease, { passive: true })
-    hero.addEventListener('pointercancel', onRelease, { passive: true })
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
-
-    return () => {
-      hero.removeEventListener('pointermove', onMove)
-      hero.removeEventListener('pointerdown', onMove)
-      hero.removeEventListener('pointerleave', onRelease)
-      hero.removeEventListener('pointerup', onRelease)
-      hero.removeEventListener('pointercancel', onRelease)
-      window.removeEventListener('scroll', onScroll)
-      window.clearTimeout(releaseTimer)
-      if (frame) cancelAnimationFrame(frame)
-    }
+    return () => cleanups.forEach((fn) => fn())
   }, [])
 
   return (
     <div className={styles.stageArea} aria-hidden>
       <div ref={stageRef} className={styles.stage} data-lights={lights}>
-        <div className={styles.lightClip}>
-          <div ref={lightRef} className={styles.light}>
-            <div className={styles.lightCore} />
-          </div>
-        </div>
-        <svg
-          className={styles.panes}
-          viewBox="0 0 2000 840"
-          preserveAspectRatio="none"
-          focusable="false"
-        >
-          <defs>
-            {/* lamplight inside the shop: bright near the top, deepening towards the floor and frames */}
-            <radialGradient id="hero-pane" cx="0.5" cy="0.3" r="0.85">
-              <stop offset="0" stopColor="#ffdc93" />
-              <stop offset="0.45" stopColor="#f2bd5c" />
-              <stop offset="1" stopColor="#b8842a" />
-            </radialGradient>
-          </defs>
-          {PANES.map((p, i) => (
-            <rect
-              key={i}
-              className={styles.pane}
-              x={p.x}
-              y={p.y}
-              width={p.w}
-              height={p.h}
-              fill="url(#hero-pane)"
-            />
-          ))}
-        </svg>
-        <div className={`building ${styles.building}`} />
+        {children}
       </div>
     </div>
   )

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Fragment, type CSSProperties } from 'react'
 
 import hero from '@/components/home/Hero.module.css'
 import styles from '@/components/home/Home.module.css'
 import { HeroStage } from '@/components/home/HeroStage'
+import { Shopfront } from '@/components/home/Shopfront'
 import { HoursTable } from '@/components/hours/HoursTable'
 import { OpenStatus } from '@/components/hours/OpenStatus'
 import {
@@ -17,6 +17,7 @@ import {
   SECTION_ICONS,
 } from '@/components/icons'
 import { groupBySection, sectionAnchor } from '@/components/menu/model'
+import { Pattern, PatternField } from '@/components/pattern'
 import { BakeryJsonLd } from '@/components/seo/JsonLd'
 import { localePath, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
@@ -61,20 +62,22 @@ export default async function HomePage({ params }: Props) {
 
       {/* ---------- Hero ---------- */}
       <section className={hero.hero} aria-labelledby="hero-title">
+        <PatternField
+          interactive
+          scale={64}
+          width={160}
+          height={64}
+          align="center"
+          fade="bottom"
+          fadeFrom={0}
+          fadeTo={60}
+          opacity={0.7}
+          className={hero.heroPattern}
+        />
         <div className={`container ${hero.inner}`}>
           <p className={`eyebrow ${hero.eyebrow}`}>{settings.tagline}</p>
           <h1 id="hero-title" className={`display ${hero.title}`}>
-            {settings.heroTitle
-              .split(/\s+/)
-              .filter(Boolean)
-              .map((word, i, all) => (
-                <Fragment key={i}>
-                  <span className={hero.word} style={{ '--i': i } as CSSProperties}>
-                    {word}
-                  </span>
-                  {i < all.length - 1 && ' '}
-                </Fragment>
-              ))}
+            {settings.heroTitle}
           </h1>
           <p className={hero.lead}>{settings.heroText}</p>
           <div className={hero.actions}>
@@ -88,12 +91,14 @@ export default async function HomePage({ params }: Props) {
           </div>
           <OpenStatus hours={settings.hours} locale={locale} variant="line" className={hero.status} />
         </div>
-        <HeroStage hours={settings.hours} />
+        <HeroStage hours={settings.hours}>
+          <Shopfront locale={locale} />
+        </HeroStage>
       </section>
 
       {/* ---------- About ---------- */}
       <section className={`on-paper ${styles.about}`} aria-labelledby="about-title">
-        <div className={`pattern ${styles.aboutPattern}`} aria-hidden />
+        <PatternField interactive tone="shade-on-cream" className={styles.aboutPattern} scale={56} width={150} height={46} />
         <div className={`container ${styles.aboutGrid}`}>
           <h2 id="about-title" className={`display ${styles.aboutTitle}`}>
             {stackLines(settings.aboutTitle).map((line) => (
@@ -128,7 +133,9 @@ export default async function HomePage({ params }: Props) {
               const label = t.sections[g.section].label
               return (
                 <li key={g.section} className={styles.sectionCard}>
-                  <div className={`blob ${styles.cardBlob}`} aria-hidden />
+                  <div className={styles.cardBlob} aria-hidden>
+                    <Pattern variant="cluster" />
+                  </div>
                   <Icon className={styles.cardIcon} />
                   <h3 className={styles.cardTitle}>
                     <Link href={`${menuHref}#${sectionAnchor(g.section)}`} className={styles.cardTitleLink}>
@@ -178,7 +185,7 @@ export default async function HomePage({ params }: Props) {
 
       {/* ---------- Visit ---------- */}
       <section className={styles.visit} aria-labelledby="visit-title">
-        <div className={`pattern ${styles.visitPattern}`} aria-hidden />
+        <Pattern tone="forest-on-deep" className={styles.visitPattern} width={150} height={80} />
         <div className={`container ${styles.visitGrid}`}>
           <div className={styles.visitText}>
             <p className={`eyebrow ${styles.goldEyebrow}`}>{t.home.visitEyebrow}</p>

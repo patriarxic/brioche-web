@@ -48,22 +48,9 @@
   pointer-events: none;
 }
 
-/* A faint field of the cut-out pattern, only up in the sky, so the green is not flat. */
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
+/* Brand pattern behind the hero (coded, pointer-responsive). */
+.heroPattern {
   z-index: -3;
-  background-color: var(--c-ground-soft);
-  opacity: 0.7;
-  -webkit-mask:
-    url('/brand/pattern-1.svg') center top / 64rem auto repeat,
-    linear-gradient(#000, transparent 60%);
-  -webkit-mask-composite: source-in;
-  mask:
-    url('/brand/pattern-1.svg') center top / 64rem auto repeat,
-    linear-gradient(#000, transparent 60%);
-  mask-composite: intersect;
 }
 
 /* ---------- text ---------- */
@@ -109,10 +96,6 @@
   color: var(--c-on-ground);
 }
 
-.word {
-  display: inline-block;
-}
-
 .lead {
   max-width: 34ch;
   font-size: var(--fs-md);
@@ -141,7 +124,7 @@
   color: var(--c-on-ground-muted);
 }
 
-/* ---------- stage: light, lit panes, line-art ---------- */
+/* ---------- stage: the shopfront artwork (Shopfront.tsx / Shopfront.module.css) ---------- */
 
 /* Height from the stage area (an abs-pos percentage resolves against its final, flexed size). */
 .stage {
@@ -153,156 +136,6 @@
   min-height: calc(var(--bw-min) * 0.42);
   max-height: calc(var(--bw-max) * 0.42);
   aspect-ratio: 2000 / 840;
-  /* the artwork has 23/840 of empty space under its ground line; sink it so the line meets the cream */
+  /* the artwork has 23/840 of cream under its ground line; sink it so it meets the cream section */
   translate: -50% calc(2.74% + 1px);
-}
-
-.building {
-  position: absolute;
-  inset: 0;
-  --building-color: var(--c-paper);
-  /* the arch dissolves into the green as it rises; the shop itself stays crisp */
-  -webkit-mask:
-    url('/brand/building.svg') center bottom / contain no-repeat,
-    linear-gradient(to top, #000 50%, rgb(0 0 0 / 0.14) 90%);
-  -webkit-mask-composite: source-in;
-  mask:
-    url('/brand/building.svg') center bottom / contain no-repeat,
-    linear-gradient(to top, #000 50%, rgb(0 0 0 / 0.14) 90%);
-  mask-composite: intersect;
-}
-
-/* Light behind the line-art, kept inside the arch (any spill is hidden under the cream ring). */
-.lightClip {
-  position: absolute;
-  inset: 0;
-  -webkit-mask: radial-gradient(43.5% 91% at 50% 97.3%, #000 94%, transparent 100%);
-  mask: radial-gradient(43.5% 91% at 50% 97.3%, #000 94%, transparent 100%);
-}
-
-.light {
-  position: absolute;
-  left: 20%;
-  top: 80%;
-  width: 60%;
-  aspect-ratio: 1;
-  margin-top: -30%; /* half its own width: percentages here are of the stage width */
-  will-change: transform;
-}
-
-.lightCore {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    rgb(252 201 105 / 0.72),
-    rgb(232 178 84 / 0.4) 36%,
-    rgb(214 162 68 / 0.14) 66%,
-    rgb(214 162 68 / 0)
-  );
-  opacity: 0.55;
-  transition: opacity 1.2s var(--ease);
-}
-
-.stage[data-lights='on'] .lightCore {
-  opacity: 1;
-}
-
-.panes {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.pane {
-  opacity: 0;
-  transition: opacity 0.5s ease-out;
-}
-
-.stage[data-lights='on'] .pane {
-  opacity: 0.94;
-}
-
-/* ---------- entrance ---------- */
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.6em);
-  }
-}
-
-/* The headline words never start fully transparent, so they still count as the LCP paint. */
-@keyframes riseWord {
-  from {
-    opacity: 0.001;
-    transform: translateY(0.45em);
-  }
-}
-
-@keyframes stageIn {
-  from {
-    opacity: 0;
-    transform: translateY(9%);
-  }
-}
-
-@keyframes warm {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes breathe {
-  50% {
-    transform: scale(1.06) translateY(-1.5%);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .eyebrow {
-    animation: rise 0.7s var(--ease) 0.05s both;
-  }
-
-  .word {
-    animation: riseWord 0.8s var(--ease) both;
-    animation-delay: calc(0.12s + var(--i, 0) * 0.07s);
-  }
-
-  .lead {
-    animation: rise 0.8s var(--ease) 0.45s both;
-  }
-
-  .actions {
-    animation: rise 0.8s var(--ease) 0.55s both;
-  }
-
-  .status {
-    animation: rise 0.8s var(--ease) 0.65s both;
-  }
-
-  .stage {
-    animation: stageIn 1.3s var(--ease) 0.2s both;
-  }
-
-  .lightClip {
-    animation: warm 1.6s ease-out 0.9s both;
-  }
-
-  .lightCore {
-    animation: breathe 7s ease-in-out 2.5s infinite;
-  }
-
-  /* the lights come on one after the other, once the building has settled */
-  .pane {
-    transition-delay: 1.5s;
-  }
-  .pane:nth-child(3) {
-    transition-delay: 1.75s;
-  }
-  .pane:nth-child(4) {
-    transition-delay: 1.95s;
-  }
 }

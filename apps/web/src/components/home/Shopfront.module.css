@@ -1,0 +1,581 @@
+/*
+ * The shopfront artwork (Shopfront.tsx). Line weights are in artwork units (canvas 2000 wide); the
+ * artwork is drawn between ~630 and ~1500 px wide, so a 10-unit line is 3–7 px: the drawing keeps
+ * its proportions, like the printed version, rather than thinning out when large.
+ *
+ * State comes from attributes HeroStage sets on an ancestor:
+ *   [data-lights='on' | 'off']   shop open right now / closed (absent until the clock is known)
+ *   [data-door='open']           the door is swung in
+ *   [data-paused]                hero is off-screen: ambient loops pause
+ *   [data-poked]                 (on a pokable part) its one-shot animation is playing
+ *
+ * Every moving part has its pivot at its local origin (see Shopfront.tsx), so all transforms here
+ * use the view-box reference with origin 0 0.
+ */
+
+.art {
+  --sf-cream: var(--c-paper);
+  --sf-ground: var(--c-ground);
+  --sf-deep: var(--c-ground-deep);
+  /* ink of the things behind the glass: cream lines in the dark, green silhouettes in the lamplight */
+  --win-ink: rgb(247 238 231 / 0.5);
+  --lit: 0.42;
+
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* vertical swipes over the artwork still scroll the page; sideways drags brush the plants */
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+[data-lights='on'] .art {
+  --win-ink: var(--c-ground);
+  --lit: 1;
+}
+
+[data-lights='off'] .art {
+  --win-ink: rgb(247 238 231 / 0.42);
+  --lit: 0;
+}
+
+.art * {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+/* ---------- shared paints ---------- */
+
+.cream {
+  fill: var(--sf-cream);
+}
+
+.solid {
+  fill: var(--sf-ground);
+  stroke: var(--sf-cream);
+  stroke-width: 8;
+  stroke-linejoin: round;
+}
+
+.line {
+  fill: none;
+  stroke: var(--sf-cream);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.frameLine {
+  fill: none;
+  stroke: var(--sf-cream);
+  stroke-width: 8;
+  stroke-linejoin: round;
+}
+
+.thinFrame {
+  fill: none;
+  stroke: var(--sf-cream);
+  stroke-width: 5;
+}
+
+.fineLine {
+  fill: none;
+  stroke: var(--sf-cream);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.paving {
+  fill: none;
+  stroke: var(--sf-cream);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.4;
+}
+
+.mortar {
+  fill: none;
+  stroke: var(--sf-cream);
+  stroke-width: 7;
+  stroke-opacity: 0.86;
+}
+
+.wall {
+  stroke: var(--sf-cream);
+  stroke-width: 8;
+}
+
+/* Hit areas: invisible, but they take the pointer. Everything else lets it through. */
+.art {
+  pointer-events: none;
+}
+
+.hit {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.poke,
+.sign {
+  pointer-events: bounding-box;
+}
+
+/* ---------- plants ---------- */
+
+.leafBody {
+  fill: var(--sf-cream);
+}
+
+.vein {
+  fill: none;
+  stroke: var(--sf-ground);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.pot {
+  fill: var(--sf-ground);
+  stroke: var(--sf-cream);
+  stroke-width: 8;
+  stroke-linejoin: round;
+}
+
+/* ---------- roof and sign ---------- */
+
+.roofShape {
+  fill: var(--sf-ground);
+  stroke: var(--sf-cream);
+  stroke-width: 12;
+  stroke-linejoin: round;
+}
+
+.tiles {
+  fill: none;
+  stroke: var(--sf-cream);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.38;
+}
+
+.fascia {
+  fill: var(--sf-ground);
+  stroke: var(--sf-cream);
+  stroke-width: 9;
+}
+
+.scallop {
+  fill: var(--sf-ground);
+  stroke: var(--sf-cream);
+  stroke-width: 6;
+  stroke-linejoin: round;
+}
+
+.scallopFilled {
+  fill: var(--sf-cream);
+}
+
+.signOval {
+  fill: var(--sf-ground);
+  stroke: var(--sf-cream);
+  stroke-width: 12;
+}
+
+.signInner {
+  fill: none;
+  stroke: var(--sf-cream);
+  stroke-width: 4;
+  opacity: 0.5;
+}
+
+/* ---------- door ---------- */
+
+.glassDark {
+  fill: var(--sf-deep);
+}
+
+.lit {
+  opacity: var(--lit);
+  transition: opacity 0.9s ease-out 0.3s;
+}
+
+.handle {
+  fill: none;
+  stroke: var(--sf-cream);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.leafDoor {
+  transform-origin: 566px 0;
+  transition: transform 0.75s cubic-bezier(0.3, 0.7, 0.25, 1);
+}
+
+[data-door='open'] .leafDoor {
+  transform: scaleX(0.56);
+}
+
+/* even after hours there is a light on in the back: the bakers start before dawn */
+[data-door='open'] .interior {
+  opacity: max(var(--lit), 0.7);
+  transition-delay: 0s;
+}
+
+.spill {
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+}
+
+[data-door='open'] .spill {
+  opacity: calc(0.45 + var(--lit) * 0.4);
+}
+
+.signText {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  text-anchor: middle;
+  fill: var(--sf-ground);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+[data-lights='on'] .signOpen,
+[data-lights='off'] .signClosed {
+  opacity: 1;
+}
+
+/* ---------- windows ---------- */
+
+.goods {
+  fill: none;
+  stroke: var(--win-ink);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.9s ease-out 0.3s;
+}
+
+.fine {
+  stroke-width: 3.5;
+}
+
+.bulb {
+  fill: #fff3d6;
+  fill-opacity: var(--lit);
+  transition: fill-opacity 0.9s ease-out 0.3s;
+}
+
+.steamSmall {
+  stroke-width: 4;
+  opacity: 0;
+}
+
+/* ---------- bird ---------- */
+
+.wing {
+  fill: none;
+  stroke: var(--sf-ground);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.legs {
+  fill: none;
+  stroke: var(--sf-cream);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+/* ---------- chimney steam ---------- */
+
+.steam {
+  fill: none;
+  stroke: var(--sf-cream);
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+/* ================= motion ================= */
+
+@keyframes sway {
+  from {
+    transform: rotate(calc(var(--amp) * -1));
+  }
+  to {
+    transform: rotate(var(--amp));
+  }
+}
+
+@keyframes flutter {
+  0%,
+  100% {
+    transform: rotate(0deg) scaleY(1);
+  }
+  30% {
+    transform: rotate(4deg) scaleY(1.06);
+  }
+  65% {
+    transform: rotate(-3deg) scaleY(0.97);
+  }
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.55);
+  }
+  25% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(10px, -74px) scale(1.35, 1.5);
+  }
+}
+
+@keyframes riseSmall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  35% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3px, -26px) scale(1.15, 1.35);
+  }
+}
+
+@keyframes pendulum {
+  from {
+    transform: rotate(-2.2deg);
+  }
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+
+@keyframes signSwing {
+  0% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(-14deg);
+  }
+  40% {
+    transform: rotate(9deg);
+  }
+  60% {
+    transform: rotate(-5deg);
+  }
+  78% {
+    transform: rotate(2.5deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes signSwingBack {
+  0% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(12deg);
+  }
+  40% {
+    transform: rotate(-8deg);
+  }
+  60% {
+    transform: rotate(4deg);
+  }
+  78% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  15% {
+    transform: rotate(-7deg) translateY(-3px);
+  }
+  35% {
+    transform: rotate(5deg);
+  }
+  55% {
+    transform: rotate(-3deg);
+  }
+  75% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(200deg) scale(1.08);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+/* The sparrow, most of the time just sitting: two hops, a look around, a peck. */
+@keyframes idle {
+  0%,
+  52%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  55% {
+    transform: translate(-6px, -12px) rotate(0deg);
+  }
+  58% {
+    transform: translate(-12px, 0) rotate(0deg);
+  }
+  61% {
+    transform: translate(-18px, -10px) rotate(0deg);
+  }
+  64%,
+  76% {
+    transform: translate(-24px, 0) rotate(0deg);
+  }
+  79%,
+  82% {
+    transform: translate(-24px, 0) rotate(-16deg);
+  }
+  85% {
+    transform: translate(-24px, 0) rotate(0deg);
+  }
+  90% {
+    transform: translate(-12px, -10px) rotate(0deg);
+  }
+  95% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(10px, -56px) rotate(10deg);
+  }
+  55% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  70% {
+    transform: translate(0, -14px) rotate(-4deg);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .art {
+    animation: settle 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .leaf {
+    animation: sway var(--dur) ease-in-out var(--delay) infinite alternate;
+  }
+
+  .scallop {
+    animation: flutter 3.4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.17s);
+  }
+
+  .steam {
+    animation: rise 6s cubic-bezier(0.3, 0.2, 0.5, 1) infinite;
+  }
+  .steam:nth-child(2) {
+    animation-delay: -2s;
+  }
+  .steam:nth-child(3) {
+    animation-delay: -4s;
+  }
+
+  [data-lights='on'] .steamSmall {
+    animation: riseSmall 3.2s ease-out infinite;
+  }
+  .cupSteam > :nth-child(2) .steamSmall {
+    animation-delay: -1.6s;
+  }
+
+  .lamp {
+    animation: pendulum 2.6s ease-in-out infinite alternate;
+  }
+
+  .doorSign {
+    animation: pendulumSmall 3.4s ease-in-out -1s infinite alternate;
+  }
+
+  /* the door moving sets the sign swinging; two names so it plays again on the way back */
+  [data-door='open'] .doorSign {
+    animation: signSwing 1.8s ease-out both;
+  }
+  [data-door='closed'] .doorSign {
+    animation: signSwingBack 1.8s ease-out both;
+  }
+
+  .birdIdle {
+    animation: idle 14s ease-in-out 3s infinite;
+  }
+
+  .poke[data-poked] {
+    animation: wobble 0.8s ease-out;
+  }
+
+  .bird[data-poked] {
+    animation: hop 0.85s cubic-bezier(0.3, 0.6, 0.3, 1);
+  }
+
+  .sign[data-poked] .pin {
+    animation: spin 1.1s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+
+  [data-paused] .art,
+  [data-paused] .art * {
+    animation-play-state: paused;
+  }
+}
+
+/* Still picture: one wisp from the chimney, and from the cup while the shop is open. */
+@media (prefers-reduced-motion: reduce) {
+  .steam:first-child {
+    opacity: 0.4;
+    transform: translate(4px, -20px);
+  }
+  [data-lights='on'] .cupSteam > :first-child .steamSmall {
+    opacity: 0.6;
+  }
+}
+
+@keyframes pendulumSmall {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}

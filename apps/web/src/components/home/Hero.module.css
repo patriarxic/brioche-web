@@ -1,0 +1,308 @@
+/*
+ * Home hero: centred text above the shopfront, which stands at the foot of the fold on the cream
+ * "about" section. The fold is split by flexbox: the text takes what it needs and the stage area
+ * takes the rest; the building is then sized from that area's height, so on
+ * laptops it never crowds the headline and on phones it is cropped (arch legs off-screen) rather
+ * than shrunk to a postage stamp. Only the faded top of the arch rises behind the text: everything
+ * from the sign down (the lower 76% of the artwork) stays inside the stage area.
+ *
+ *   --bw-min / --bw-max   allowed building width     artwork: 2000 × 840 → height = 0.42 × width
+ */
+
+.hero {
+  --bw-min: min(168vw, 44rem);
+  --bw-max: 182vw;
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - var(--header-h));
+  padding-top: clamp(1.75rem, 0.5rem + 4.5svh, 4.5rem);
+  background: var(--c-ground);
+  color: var(--c-on-ground);
+}
+
+@media (min-width: 40rem) {
+  .hero {
+    --bw-min: 104vw;
+    --bw-max: 128vw;
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    --bw-min: 42rem;
+    --bw-max: min(100vw, 94rem);
+  }
+}
+
+.stageArea {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: calc(var(--bw-min) * 0.42 * 0.76);
+  /* once the building is at its largest, spare height goes around the text instead */
+  max-height: calc(var(--bw-max) * 0.42 * 0.76);
+  margin-top: clamp(0.75rem, 3svh, 2rem);
+  pointer-events: none;
+}
+
+/* A faint field of the cut-out pattern, only up in the sky, so the green is not flat. */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background-color: var(--c-ground-soft);
+  opacity: 0.7;
+  -webkit-mask:
+    url('/brand/pattern-1.svg') center top / 64rem auto repeat,
+    linear-gradient(#000, transparent 60%);
+  -webkit-mask-composite: source-in;
+  mask:
+    url('/brand/pattern-1.svg') center top / 64rem auto repeat,
+    linear-gradient(#000, transparent 60%);
+  mask-composite: intersect;
+}
+
+/* ---------- text ---------- */
+
+.inner {
+  position: relative;
+  z-index: 1;
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/*
+ * Where the arch rises behind the buttons and status line, it dissolves into a pool of the ground
+ * green, so the text keeps its full contrast over the artwork.
+ */
+.inner::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -2.5rem;
+  width: min(48rem, 140%);
+  height: 12rem;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, var(--c-ground) 58%, rgb(41 69 53 / 0));
+  pointer-events: none;
+}
+
+.eyebrow {
+  color: var(--c-gold-text);
+}
+
+.title {
+  max-width: 13.5em;
+  margin: 1rem 0 1.15rem;
+  /* follows the width, but short viewports cap it so the shop still fits in the fold */
+  font-size: clamp(2.4rem, min(1.1rem + 6.2vw, 10svh), 5.5rem);
+  line-height: 1;
+  color: var(--c-on-ground);
+}
+
+.word {
+  display: inline-block;
+}
+
+.lead {
+  max-width: 34ch;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--c-on-ground-muted);
+  text-wrap: balance;
+}
+
+@media (min-width: 40rem) {
+  .lead {
+    font-size: var(--fs-lg);
+    line-height: 1.45;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.status {
+  margin-top: 1.25rem;
+  color: var(--c-on-ground-muted);
+}
+
+/* ---------- stage: light, lit panes, line-art ---------- */
+
+/* Height from the stage area (an abs-pos percentage resolves against its final, flexed size). */
+.stage {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: 0;
+  height: calc(100% / 0.76);
+  min-height: calc(var(--bw-min) * 0.42);
+  max-height: calc(var(--bw-max) * 0.42);
+  aspect-ratio: 2000 / 840;
+  /* the artwork has 23/840 of empty space under its ground line; sink it so the line meets the cream */
+  translate: -50% calc(2.74% + 1px);
+}
+
+.building {
+  position: absolute;
+  inset: 0;
+  --building-color: var(--c-paper);
+  /* the arch dissolves into the green as it rises; the shop itself stays crisp */
+  -webkit-mask:
+    url('/brand/building.svg') center bottom / contain no-repeat,
+    linear-gradient(to top, #000 50%, rgb(0 0 0 / 0.14) 90%);
+  -webkit-mask-composite: source-in;
+  mask:
+    url('/brand/building.svg') center bottom / contain no-repeat,
+    linear-gradient(to top, #000 50%, rgb(0 0 0 / 0.14) 90%);
+  mask-composite: intersect;
+}
+
+/* Light behind the line-art, kept inside the arch (any spill is hidden under the cream ring). */
+.lightClip {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: radial-gradient(43.5% 91% at 50% 97.3%, #000 94%, transparent 100%);
+  mask: radial-gradient(43.5% 91% at 50% 97.3%, #000 94%, transparent 100%);
+}
+
+.light {
+  position: absolute;
+  left: 20%;
+  top: 80%;
+  width: 60%;
+  aspect-ratio: 1;
+  margin-top: -30%; /* half its own width: percentages here are of the stage width */
+  will-change: transform;
+}
+
+.lightCore {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(252 201 105 / 0.72),
+    rgb(232 178 84 / 0.4) 36%,
+    rgb(214 162 68 / 0.14) 66%,
+    rgb(214 162 68 / 0)
+  );
+  opacity: 0.55;
+  transition: opacity 1.2s var(--ease);
+}
+
+.stage[data-lights='on'] .lightCore {
+  opacity: 1;
+}
+
+.panes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pane {
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+
+.stage[data-lights='on'] .pane {
+  opacity: 0.94;
+}
+
+/* ---------- entrance ---------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
+
+/* The headline words never start fully transparent, so they still count as the LCP paint. */
+@keyframes riseWord {
+  from {
+    opacity: 0.001;
+    transform: translateY(0.45em);
+  }
+}
+
+@keyframes stageIn {
+  from {
+    opacity: 0;
+    transform: translateY(9%);
+  }
+}
+
+@keyframes warm {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.06) translateY(-1.5%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eyebrow {
+    animation: rise 0.7s var(--ease) 0.05s both;
+  }
+
+  .word {
+    animation: riseWord 0.8s var(--ease) both;
+    animation-delay: calc(0.12s + var(--i, 0) * 0.07s);
+  }
+
+  .lead {
+    animation: rise 0.8s var(--ease) 0.45s both;
+  }
+
+  .actions {
+    animation: rise 0.8s var(--ease) 0.55s both;
+  }
+
+  .status {
+    animation: rise 0.8s var(--ease) 0.65s both;
+  }
+
+  .stage {
+    animation: stageIn 1.3s var(--ease) 0.2s both;
+  }
+
+  .lightClip {
+    animation: warm 1.6s ease-out 0.9s both;
+  }
+
+  .lightCore {
+    animation: breathe 7s ease-in-out 2.5s infinite;
+  }
+
+  /* the lights come on one after the other, once the building has settled */
+  .pane {
+    transition-delay: 1.5s;
+  }
+  .pane:nth-child(3) {
+    transition-delay: 1.75s;
+  }
+  .pane:nth-child(4) {
+    transition-delay: 1.95s;
+  }
+}

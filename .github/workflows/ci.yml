@@ -56,6 +56,9 @@ jobs:
         with:
           context: .
           push: ${{ github.event_name == 'push' }}
+          # Public origin, inlined into the build. Set the repository variable SITE_URL to change it.
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=${{ vars.SITE_URL || 'https://briochexanthi.com' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

@@ -68,6 +68,11 @@ Production runs as a Docker image on our own server.
   nothing at runtime; a different domain is set with the `NEXT_PUBLIC_SITE_URL` build argument in CI.
 - **Deploy:** `deploy/deploy.sh` runs from cron on the server, pulls a new image when there is one and
   restarts the stack. To roll back, start the stack with `BRIOCHE_TAG=sha-<commit>`.
+- **Site URL:** the repository variable `SITE_URL` (Settings > Variables) is passed to the build as
+  `NEXT_PUBLIC_SITE_URL` and controls canonical URLs, hreflang, Open Graph and the sitemap. Any host
+  other than `briochexanthi.com` is served with `noindex` (robots meta, `X-Robots-Tag`, `Disallow: /`).
+  Going live on the real domain: set `SITE_URL` to `https://briochexanthi.com`, push (or re-run the
+  workflow), then route the domain to the site.
 - **Database:** migrations in `apps/web/src/migrations` are applied by the app on startup.
 
 The image is built without a database, so pages are rendered on first request and cached, then

@@ -1,0 +1,109 @@
+/*
+ * Tones. A tone is a fill plus the colour a shape drifts towards when the pointer is near
+ * (--pt-hi-lift: a lighter step of the same family, --pt-hi-gold: a faint gold tint).
+ * Override any of --pt-fill / --pt-hi on the element (or a wrapper) to tune a single surface.
+ */
+.root {
+  --pt-fill: var(--brioche-forest-soft, #2e4f39);
+  --pt-hi-lift: #3f675b;
+  --pt-hi-gold: #55663f;
+  --pt-hi: var(--pt-hi-lift);
+
+  overflow: hidden;
+  pointer-events: none;
+  contain: paint;
+}
+
+/* In a layer, so any unlayered surface class (inset, z-index, ...) beats it whatever the CSS order. */
+@layer pattern {
+  .root {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.softOnForest {
+  --pt-fill: var(--brioche-forest-soft, #2e4f39);
+  --pt-hi-lift: #3d6454;
+  --pt-hi-gold: #55663f;
+}
+
+.sageOnForest {
+  --pt-fill: var(--brioche-sage, #3f675b);
+  --pt-hi-lift: #5f8c7c;
+  --pt-hi-gold: #7a8a5f;
+}
+
+.forestOnDeep {
+  --pt-fill: var(--brioche-forest, #294535);
+  --pt-hi-lift: #2f5240;
+  --pt-hi-gold: #4a5a3a;
+}
+
+.shadeOnCream {
+  --pt-fill: var(--brioche-cream-shade, #e6e0d8);
+  --pt-hi-lift: #ddd3c5;
+  --pt-hi-gold: #ecd9b3;
+}
+
+.gold {
+  --pt-hi: var(--pt-hi-gold);
+}
+
+.svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  max-width: none;
+}
+
+.cluster {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* One class per shape; --e (0..1) is written by the pointer response. */
+.sh {
+  fill: var(--pt-fill);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .sh {
+    fill: color-mix(in srgb, var(--pt-hi) calc(var(--e, 0) * 100%), var(--pt-fill));
+  }
+}
+
+/* Edge fades. --pf-from / --pf-to are percentages along the fade. */
+.fadeBottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--pf-from, 0%), transparent var(--pf-to, 60%));
+  mask-image: linear-gradient(to bottom, #000 var(--pf-from, 0%), transparent var(--pf-to, 60%));
+}
+
+.fadeTop {
+  -webkit-mask-image: linear-gradient(to top, #000 var(--pf-from, 0%), transparent var(--pf-to, 60%));
+  mask-image: linear-gradient(to top, #000 var(--pf-from, 0%), transparent var(--pf-to, 60%));
+}
+
+.fadeBoth {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--pf-to, 35%),
+    #000 calc(100% - var(--pf-to, 35%)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--pf-to, 35%),
+    #000 calc(100% - var(--pf-to, 35%)),
+    transparent
+  );
+}
+
+.fadeRadial {
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 var(--pf-from, 25%), transparent var(--pf-to, 75%));
+  mask-image: radial-gradient(ellipse at center, #000 var(--pf-from, 25%), transparent var(--pf-to, 75%));
+}

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "sync": "node scripts/sync-assets.mjs",
-    "icons": "node scripts/build-icons.mjs"
+    "icons": "node scripts/build-icons.mjs",
+    "pattern": "node scripts/build-pattern.mjs"
   }
 }

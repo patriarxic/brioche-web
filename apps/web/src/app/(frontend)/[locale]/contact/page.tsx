@@ -7,7 +7,7 @@ import { ArrowUpRight, FacebookIcon, InstagramIcon, MailIcon, PhoneIcon, PinIcon
 import { SiteChrome } from '@/components/layout/SiteChrome'
 import { PatternField } from '@/components/pattern'
 import { BakeryJsonLd } from '@/components/seo/JsonLd'
-import { LOCALES, toLocale } from '@/i18n/config'
+import { staticLocaleParams, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { telHref } from '@/i18n/format'
 import { pageMetadata } from '@/i18n/metadata'
@@ -16,7 +16,7 @@ import { getSiteSettings } from '@/lib/data'
 type Props = { params: Promise<{ locale: string }> }
 
 export function generateStaticParams() {
-  return LOCALES.map((locale) => ({ locale }))
+  return staticLocaleParams()
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

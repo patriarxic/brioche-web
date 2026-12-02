@@ -14,6 +14,16 @@ export function toLocale(value: string | undefined): Locale {
   return isLocale(value) ? value : DEFAULT_LOCALE
 }
 
+/**
+ * Params for `generateStaticParams`. Normally both locales are prerendered at build time.
+ * The Docker image is built without a database (BRIOCHE_SKIP_PRERENDER=1), so there the list is
+ * empty and each page is rendered on its first request and cached from then on.
+ */
+export function staticLocaleParams(): { locale: Locale }[] {
+  if (process.env.BRIOCHE_SKIP_PRERENDER === '1') return []
+  return LOCALES.map((locale) => ({ locale }))
+}
+
 /** The site's routes, as locale-independent paths ('' = home). */
 export type RoutePath = '' | '/menu' | '/contact' | '/privacy' | '/terms'
 export const ROUTES: RoutePath[] = ['', '/menu', '/contact', '/privacy', '/terms']

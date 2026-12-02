@@ -7,7 +7,7 @@ import { Commissioner, Zen_Maru_Gothic } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
-import { isLocale, LOCALES, siteUrl, toLocale } from '@/i18n/config'
+import { isLocale, siteUrl, staticLocaleParams, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getSiteSettings } from '@/lib/data'
 
@@ -31,7 +31,7 @@ const zenMaru = Zen_Maru_Gothic({
 })
 
 export function generateStaticParams() {
-  return LOCALES.map((locale) => ({ locale }))
+  return staticLocaleParams()
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

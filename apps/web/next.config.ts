@@ -7,6 +7,10 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // Self-contained server bundle for the Docker image (.next/standalone).
+  output: 'standalone',
+  // Trace dependencies from the workspace root so pnpm's symlinked packages are included.
+  outputFileTracingRoot: path.resolve(dirname, '../..'),
   // The brand package ships raw CSS/SVG from the workspace.
   transpilePackages: ['@brioche/brand'],
   images: {

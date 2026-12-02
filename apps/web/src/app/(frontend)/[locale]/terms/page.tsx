@@ -3,14 +3,14 @@ import type { Metadata } from 'next'
 import { SiteChrome } from '@/components/layout/SiteChrome'
 import { LegalPage } from '@/components/legal/LegalPage'
 import { getLegalDoc } from '@/content/legal'
-import { LOCALES, toLocale } from '@/i18n/config'
+import { staticLocaleParams, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { pageMetadata } from '@/i18n/metadata'
 
 type Props = { params: Promise<{ locale: string }> }
 
 export function generateStaticParams() {
-  return LOCALES.map((locale) => ({ locale }))
+  return staticLocaleParams()
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

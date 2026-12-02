@@ -1,0 +1,244 @@
+.header {
+  position: relative;
+  z-index: 40;
+  background: var(--c-ground);
+  color: var(--c-on-ground);
+  border-bottom: 1px solid var(--c-line-on-ground);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: var(--header-h);
+}
+
+.brand {
+  display: block;
+  flex: none;
+  margin-right: auto;
+  padding-block: 0.35rem;
+  border-radius: 6px;
+}
+
+.logo {
+  width: 6.9rem;
+  height: auto;
+}
+
+@media (min-width: 64rem) {
+  .logo {
+    width: 9.5rem;
+  }
+}
+
+.status {
+  flex: none;
+}
+
+/* ---------- desktop ---------- */
+
+.desktopNav {
+  display: none;
+}
+
+@media (min-width: 56rem) {
+  .desktopNav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: 0.5rem;
+  }
+}
+
+.links {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-inline: 0.9rem;
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--c-on-ground);
+  transition: background-color 0.2s var(--ease);
+}
+
+.link:hover {
+  background: rgb(247 238 231 / 0.08);
+}
+
+.link[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 0.9rem;
+  right: calc(0.9rem + 0.1em);
+  bottom: 0.45rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold-gradient);
+}
+
+.cta {
+  min-height: var(--tap);
+  padding-inline: 1.15rem;
+  font-size: var(--fs-xs);
+}
+
+.langSwitch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  color: var(--c-on-ground);
+  border: 1px solid var(--c-line-on-ground);
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+
+.langSwitch:hover {
+  border-color: var(--c-on-ground);
+}
+
+.lang {
+  margin-inline: 0.25rem;
+}
+
+/* ---------- mobile ---------- */
+
+.burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin-right: -0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--c-on-ground);
+}
+
+.burger:hover {
+  background: rgb(247 238 231 / 0.08);
+}
+
+@media (min-width: 56rem) {
+  .burger,
+  .panel {
+    display: none !important;
+  }
+}
+
+.panel {
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: calc(100dvh - var(--header-h));
+  overflow-y: auto;
+  padding-block: 0.5rem 1.75rem;
+  background: var(--c-ground-deep);
+  border-bottom: 1px solid var(--c-line-on-ground);
+  box-shadow: 0 24px 40px -20px rgb(0 0 0 / 0.45);
+}
+
+.panel[data-open='true'] {
+  animation: drop 0.28s var(--ease);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}
+
+.panelLinks a {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  border-bottom: 1px solid var(--c-line-on-ground);
+  font-size: 1.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+}
+
+.panelLinks a[aria-current='page'] {
+  color: var(--c-gold-text);
+}
+
+.panelOrder {
+  margin-top: 1.5rem;
+}
+
+.panelOrder .eyebrow,
+.panelOrder > p {
+  color: var(--c-gold-text);
+}
+
+.panelDelivery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.panelDelivery a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--c-line-on-ground);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.panelLang {
+  margin-top: 1.25rem;
+}
+
+.langWide {
+  gap: 0.75rem;
+  padding: 0.25rem 1.1rem 0.25rem 0.3rem;
+  font-size: var(--fs-sm);
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+
+.langCode {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--brioche-gold-light);
+  color: var(--brioche-forest-deep);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+/* Status pill: hide its text on the narrowest phones, keep the dot. */
+@media (max-width: 22rem) {
+  .status {
+    padding-inline: 0.7rem;
+  }
+}

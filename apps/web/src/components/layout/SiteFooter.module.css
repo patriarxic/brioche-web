@@ -1,0 +1,191 @@
+.footer {
+  position: relative;
+  overflow: hidden;
+  background: var(--c-ground);
+  color: var(--c-on-ground);
+  padding-top: clamp(3.5rem, 2rem + 5vw, 6rem);
+  isolation: isolate;
+}
+
+.pattern {
+  --pattern-color: var(--c-ground-soft);
+  --pattern-size: 70rem;
+  inset: 40% 0 0;
+  z-index: -1;
+  -webkit-mask-position: center top;
+  mask-position: center top;
+}
+
+.grid {
+  display: grid;
+  gap: 2.5rem 2rem;
+  grid-template-columns: 1fr 1fr;
+}
+
+.brand {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 56rem) {
+  .grid {
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  }
+  .brand {
+    grid-column: auto;
+  }
+}
+
+.logoLink {
+  display: inline-block;
+  border-radius: 6px;
+}
+
+.logo {
+  width: 12rem;
+  height: auto;
+}
+
+.col {
+  min-width: 0;
+}
+
+.colTitle {
+  margin-bottom: 1rem;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  font-variation-settings: 'slnt' -12;
+  color: var(--c-gold-text);
+}
+
+.orderTitle {
+  margin-top: 1.75rem;
+}
+
+.address {
+  display: grid;
+  gap: 0.6rem;
+  font-style: normal;
+}
+
+.address a,
+.list a,
+.social a {
+  text-decoration: none;
+}
+
+.address a:hover,
+.list a:hover,
+.social a:hover,
+.legal a:hover {
+  text-decoration: underline;
+}
+
+.status {
+  margin-top: 1rem;
+  color: var(--c-on-ground-muted);
+}
+
+.list {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+}
+
+.social {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+}
+
+.delivery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.delivery a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--c-line-on-ground);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s var(--ease);
+}
+
+.delivery a:hover {
+  border-color: var(--c-on-ground);
+}
+
+/*
+ * The shopfront again, as a quiet tone-on-tone sign-off: the home hero owns the big cream-and-gold
+ * version, so here it is smaller and in sage, standing on the cream strip.
+ */
+.scene {
+  margin-top: clamp(3rem, 2rem + 4vw, 5rem);
+  padding-inline: var(--gutter);
+  display: flex;
+  justify-content: center;
+}
+
+.building {
+  --building-color: var(--c-sage);
+  width: min(100%, 40rem);
+  margin-bottom: -1px;
+}
+
+.legal {
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-size: var(--fs-sm);
+}
+
+.legalInner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  padding-block: 0.75rem 1.25rem;
+}
+
+.legalNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.legal :focus-visible {
+  outline-color: var(--c-ground);
+}
+
+@media (max-width: 55.99rem) {
+  .grid > .col:last-child {
+    grid-column: 1 / -1;
+  }
+}

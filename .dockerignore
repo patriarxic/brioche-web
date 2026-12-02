@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/.turbo
+.git
+.github
+.claude
+**/.env
+**/.env.*
+!**/.env.example
+apps/web/media
+apps/web/public/brand
+deploy
+*.md

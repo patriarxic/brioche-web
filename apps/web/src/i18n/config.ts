@@ -1,0 +1,41 @@
+import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/lib/types'
+
+export { DEFAULT_LOCALE, LOCALES, type Locale }
+
+/** BCP 47 tags used for Intl formatting and Open Graph. */
+export const INTL_LOCALE: Record<Locale, string> = { el: 'el-GR', en: 'en-GB' }
+export const OG_LOCALE: Record<Locale, string> = { el: 'el_GR', en: 'en_US' }
+
+export function isLocale(value: string | undefined): value is Locale {
+  return !!value && (LOCALES as readonly string[]).includes(value)
+}
+
+export function toLocale(value: string | undefined): Locale {
+  return isLocale(value) ? value : DEFAULT_LOCALE
+}
+
+/** The site's routes, as locale-independent paths ('' = home). */
+export type RoutePath = '' | '/menu' | '/contact' | '/privacy' | '/terms'
+export const ROUTES: RoutePath[] = ['', '/menu', '/contact', '/privacy', '/terms']
+
+/**
+ * Public URL path for a route in a locale. Greek (default) has no prefix:
+ * `localePath('el', '/menu')` → `/menu`, `localePath('en', '/menu')` → `/en/menu`.
+ */
+export function localePath(locale: Locale, path: string = ''): string {
+  const clean = path === '/' ? '' : path
+  if (locale === DEFAULT_LOCALE) return clean || '/'
+  return `/${locale}${clean}`
+}
+
+/** Strips any locale prefix from a pathname: `/en/menu` → `/menu`, `/` → ``. */
+export function stripLocale(pathname: string): string {
+  const parts = pathname.split('/')
+  if (isLocale(parts[1])) parts.splice(1, 1)
+  const rest = parts.join('/')
+  return rest === '/' ? '' : rest.replace(/\/$/, '')
+}
+
+export function siteUrl(): string {
+  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://briochexanthi.com').replace(/\/$/, '')
+}

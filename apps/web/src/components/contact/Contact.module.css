@@ -1,0 +1,239 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--c-ground);
+  color: var(--c-on-ground);
+  padding-block: clamp(2.25rem, 1.5rem + 4vw, 5rem) clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+}
+
+.heroPattern {
+  --pattern-color: var(--c-ground-soft);
+  --pattern-size: 48rem;
+  inset: 0 0 0 58%;
+  z-index: -1;
+}
+
+.heroInner {
+  display: grid;
+  gap: 1rem;
+}
+
+.eyebrow {
+  color: var(--c-gold-text);
+}
+
+.title {
+  font-size: clamp(2.6rem, 1.4rem + 6vw, 6.5rem);
+}
+
+.lead {
+  max-width: 36ch;
+  font-size: var(--fs-lg);
+  color: var(--c-on-ground-muted);
+}
+
+.status {
+  margin-top: 0.5rem;
+}
+
+.body {
+  padding-block: clamp(2rem, 1.5rem + 3vw, 4rem) clamp(4rem, 3rem + 4vw, 6rem);
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 56rem) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .addressCard,
+  .hoursCard {
+    grid-column: span 7;
+  }
+  .grid > :nth-child(2),
+  .deliveryCard {
+    grid-column: span 5;
+  }
+}
+
+.card {
+  position: relative;
+  padding: clamp(1.35rem, 1rem + 1.5vw, 2.25rem);
+  border-radius: var(--radius-lg);
+  background: #fbf5f0;
+  border: 1px solid var(--c-line);
+}
+
+.cardLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-variation-settings: 'slnt' -12;
+}
+
+.cardLabel svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.spaced {
+  margin-top: 2rem;
+}
+
+.cardTitle {
+  font-size: var(--fs-xl);
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* Address: the green card, with the shopfront rising from the bottom edge. */
+.addressCard {
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 24rem;
+  background: var(--c-ground);
+  color: var(--c-on-ground);
+  border: 0;
+}
+
+.addressCard .cardLabel {
+  color: var(--c-gold-text);
+}
+
+.addressCard :focus-visible {
+  outline-color: var(--brioche-gold-light);
+}
+
+.address {
+  display: grid;
+  gap: 0.2rem;
+  margin: 1rem 0 1.75rem;
+  font-style: normal;
+  font-size: var(--fs-md);
+  color: var(--c-on-ground-muted);
+}
+
+.street {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--c-on-ground);
+  margin-bottom: 0.4rem;
+}
+
+.building {
+  --building-color: var(--c-ground-soft);
+  position: absolute;
+  z-index: -1;
+  right: -6%;
+  bottom: -1px;
+  width: min(80%, 30rem);
+}
+
+.big {
+  display: inline-block;
+  margin-top: 1rem;
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.big:hover,
+.email:hover {
+  text-decoration: underline;
+}
+
+.email {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.pills a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  padding: 0 1.1rem 0 0.9rem;
+  border-radius: 999px;
+  border: 1.5px solid rgb(41 69 53 / 0.3);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pills a:hover {
+  border-color: var(--c-ink);
+}
+
+.pills svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.hoursStatus {
+  margin: 0.9rem 0 1.25rem;
+}
+
+.note {
+  margin-top: 1rem;
+  font-size: var(--fs-sm);
+  color: var(--c-ink-muted);
+}
+
+.delivery {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+.delivery a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.75rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--c-ground);
+  color: var(--c-on-ground);
+  font-size: var(--fs-lg);
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  text-decoration: none;
+  transition: background-color 0.2s var(--ease);
+}
+
+.delivery a:hover {
+  background: var(--c-ground-deep);
+}
+
+.delivery svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--c-gold-text);
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { SiteChrome } from '@/components/layout/SiteChrome'
 import { MenuBrowser } from '@/components/menu/MenuBrowser'
 import styles from '@/components/menu/Menu.module.css'
 import { OpenStatus } from '@/components/hours/OpenStatus'
@@ -28,7 +29,7 @@ export default async function MenuPage({ params }: Props) {
   const [menu, settings] = await Promise.all([getMenu(locale), getSiteSettings(locale)])
 
   return (
-    <>
+    <SiteChrome locale={locale} route="/menu">
       <MenuJsonLd locale={locale} settings={settings} menu={menu} />
       <header className={styles.intro}>
         <PatternField interactive className={styles.introPattern} scale={48} width={66} height={32} align="end" />
@@ -49,6 +50,6 @@ export default async function MenuPage({ params }: Props) {
         deliveryLinks={settings.deliveryLinks}
         bannerBlob={<Pattern variant="cluster" />}
       />
-    </>
+    </SiteChrome>
   )
 }

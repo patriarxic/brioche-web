@@ -1,13 +1,12 @@
 import '@brioche/brand/tokens.css'
 import '../styles.css'
+import '../cursors.css'
 
 import type { Metadata, Viewport } from 'next'
 import { Commissioner, Zen_Maru_Gothic } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
-import { SiteFooter } from '@/components/layout/SiteFooter'
-import { SiteHeader } from '@/components/layout/SiteHeader'
 import { isLocale, LOCALES, siteUrl, toLocale } from '@/i18n/config'
 import { getDictionary } from '@/i18n/dictionaries'
 import { getSiteSettings } from '@/lib/data'
@@ -71,7 +70,6 @@ export default async function RootLayout({
   if (!isLocale((await params).locale)) notFound()
   const locale = toLocale((await params).locale)
   const t = getDictionary(locale)
-  const settings = await getSiteSettings(locale)
 
   return (
     <html lang={locale} data-scroll-behavior="smooth" className={`${commissioner.variable} ${zenMaru.variable}`}>
@@ -79,11 +77,7 @@ export default async function RootLayout({
         <a className="skip-link" href="#main">
           {t.skipToContent}
         </a>
-        <SiteHeader locale={locale} settings={settings} />
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
-        <SiteFooter locale={locale} settings={settings} />
+        {children}
       </body>
     </html>
   )

@@ -1,5 +1,3 @@
-import Link from 'next/link'
-
 import { Logo } from '@/components/brand/Logo'
 import { OpenStatus } from '@/components/hours/OpenStatus'
 import { ArrowUpRight, FacebookIcon, InstagramIcon } from '@/components/icons'
@@ -23,9 +21,9 @@ export function SiteFooter({ locale, settings }: { locale: Locale; settings: Sit
 
       <div className={`container ${styles.grid}`}>
         <div className={styles.brand}>
-          <Link href={localePath(locale)} aria-label="Brioche" className={styles.logoLink}>
+          <a href={localePath(locale)} aria-label="Brioche" className={styles.logoLink}>
             <Logo className={styles.logo} />
-          </Link>
+          </a>
         </div>
 
         <section aria-labelledby="footer-visit" className={styles.col}>
@@ -52,13 +50,13 @@ export function SiteFooter({ locale, settings }: { locale: Locale; settings: Sit
           </h2>
           <ul role="list" className={styles.list}>
             <li>
-              <Link href={localePath(locale)}>{t.nav.home}</Link>
+              <a href={localePath(locale)}>{t.nav.home}</a>
             </li>
             <li>
-              <Link href={localePath(locale, '/menu')}>{t.nav.menu}</Link>
+              <a href={localePath(locale, '/menu')}>{t.nav.menu}</a>
             </li>
             <li>
-              <Link href={localePath(locale, '/contact')}>{t.nav.contact}</Link>
+              <a href={localePath(locale, '/contact')}>{t.nav.contact}</a>
             </li>
           </ul>
         </nav>
@@ -113,8 +111,8 @@ export function SiteFooter({ locale, settings }: { locale: Locale; settings: Sit
             © {year} BRIOCHE · {t.footer.rights}
           </p>
           <nav aria-label={t.footer.legalNav} className={styles.legalNav}>
-            <Link href={localePath(locale, '/privacy')}>{t.footer.privacy}</Link>
-            <Link href={localePath(locale, '/terms')}>{t.footer.terms}</Link>
+            <a href={localePath(locale, '/privacy')}>{t.footer.privacy}</a>
+            <a href={localePath(locale, '/terms')}>{t.footer.terms}</a>
           </nav>
         </div>
       </div>

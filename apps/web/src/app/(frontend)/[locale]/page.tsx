@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 
 import hero from '@/components/home/Hero.module.css'
 import styles from '@/components/home/Home.module.css'
@@ -16,6 +15,7 @@ import {
   PinIcon,
   SECTION_ICONS,
 } from '@/components/icons'
+import { SiteChrome } from '@/components/layout/SiteChrome'
 import { groupBySection, sectionAnchor } from '@/components/menu/model'
 import { Pattern, PatternField } from '@/components/pattern'
 import { BakeryJsonLd } from '@/components/seo/JsonLd'
@@ -57,7 +57,7 @@ export default async function HomePage({ params }: Props) {
   const { address, social } = settings
 
   return (
-    <>
+    <SiteChrome locale={locale} route="">
       <BakeryJsonLd locale={locale} settings={settings} />
 
       {/* ---------- Hero ---------- */}
@@ -81,10 +81,10 @@ export default async function HomePage({ params }: Props) {
           </h1>
           <p className={hero.lead}>{settings.heroText}</p>
           <div className={hero.actions}>
-            <Link href={menuHref} className="btn btn-gold">
+            <a href={menuHref} className="btn btn-gold">
               {t.home.seeMenu}
               <ArrowRight />
-            </Link>
+            </a>
             <a href="#order" className="btn btn-outline-light">
               {t.home.orderOnline}
             </a>
@@ -138,15 +138,15 @@ export default async function HomePage({ params }: Props) {
                   </div>
                   <Icon className={styles.cardIcon} />
                   <h3 className={styles.cardTitle}>
-                    <Link href={`${menuHref}#${sectionAnchor(g.section)}`} className={styles.cardTitleLink}>
+                    <a href={`${menuHref}#${sectionAnchor(g.section)}`} className={styles.cardTitleLink}>
                       {label}
-                    </Link>
+                    </a>
                   </h3>
                   <p className={styles.cardCount}>{t.menu.itemCount(g.itemCount)}</p>
                   <ul role="list" className={styles.cardCats}>
                     {g.categories.map((c) => (
                       <li key={c.slug}>
-                        <Link href={`${menuHref}#${c.slug}`}>{c.title}</Link>
+                        <a href={`${menuHref}#${c.slug}`}>{c.title}</a>
                       </li>
                     ))}
                   </ul>
@@ -164,10 +164,10 @@ export default async function HomePage({ params }: Props) {
               <ul role="list" className={styles.featuredList}>
                 {featured.map(({ item, category }) => (
                   <li key={item.id}>
-                    <Link href={`${menuHref}#${category.slug}`}>
+                    <a href={`${menuHref}#${category.slug}`}>
                       <span lang={langFor(item.name, locale)}>{item.name}</span>
                       <span className="tabular">{formatPrice(item.price, locale)}</span>
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -175,10 +175,10 @@ export default async function HomePage({ params }: Props) {
           )}
 
           <div className={styles.tasteCta}>
-            <Link href={menuHref} className="btn btn-green">
+            <a href={menuHref} className="btn btn-green">
               {t.home.fullMenu}
               <ArrowRight />
-            </Link>
+            </a>
           </div>
         </div>
       </section>
@@ -267,6 +267,6 @@ export default async function HomePage({ params }: Props) {
           )}
         </div>
       </section>
-    </>
+    </SiteChrome>
   )
 }

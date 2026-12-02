@@ -4,6 +4,7 @@ import styles from '@/components/contact/Contact.module.css'
 import { HoursTable } from '@/components/hours/HoursTable'
 import { OpenStatus } from '@/components/hours/OpenStatus'
 import { ArrowUpRight, FacebookIcon, InstagramIcon, MailIcon, PhoneIcon, PinIcon } from '@/components/icons'
+import { SiteChrome } from '@/components/layout/SiteChrome'
 import { PatternField } from '@/components/pattern'
 import { BakeryJsonLd } from '@/components/seo/JsonLd'
 import { LOCALES, toLocale } from '@/i18n/config'
@@ -31,7 +32,7 @@ export default async function ContactPage({ params }: Props) {
   const { address, social } = settings
 
   return (
-    <>
+    <SiteChrome locale={locale} route="/contact">
       <BakeryJsonLd locale={locale} settings={settings} />
 
       <header className={styles.hero}>
@@ -132,6 +133,6 @@ export default async function ContactPage({ params }: Props) {
           )}
         </div>
       </div>
-    </>
+    </SiteChrome>
   )
 }

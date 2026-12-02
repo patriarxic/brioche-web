@@ -64,7 +64,8 @@ Production runs as a Docker image on our own server.
   On `main` it publishes `ghcr.io/patriarxic/brioche-web` (`latest` and a tag per commit).
 - **Run:** `deploy/docker-compose.yml` is the server stack: the app, its own Postgres and a folder for
   uploaded images. Secrets live in `brioche.env` on the server (`POSTGRES_PASSWORD`, `DATABASE_URL`,
-  `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`), never in git.
+  `PAYLOAD_SECRET`), never in git. `NEXT_PUBLIC_SITE_URL` is inlined at build time and does
+  nothing at runtime; a different domain is set with the `NEXT_PUBLIC_SITE_URL` build argument in CI.
 - **Deploy:** `deploy/deploy.sh` runs from cron on the server, pulls a new image when there is one and
   restarts the stack. To roll back, start the stack with `BRIOCHE_TAG=sha-<commit>`.
 - **Database:** migrations in `apps/web/src/migrations` are applied by the app on startup.

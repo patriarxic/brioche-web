@@ -1,0 +1,87 @@
+# brioche-web on ugi: the Next.js + Payload app and its own Postgres.
+#
+# Lives on the server as /home/patriarxic/stacks/brioche/docker-compose.yml.
+# Same shape as the other public sites there: the app listens on a loopback port
+# only (8130) and joins the external `edge` network, where the Cloudflare tunnel
+# reaches it as http://brioche-site:3000. The database is on a private network of
+# its own and is published nowhere.
+#
+# The image is built and published by GitHub Actions (ghcr.io/patriarxic/brioche-web);
+# nothing compiles on the server. deploy.sh pulls a new image when there is one.
+#
+# brioche.env (0600, never in git) holds the secrets:
+#   POSTGRES_PASSWORD, DATABASE_URL, PAYLOAD_SECRET, NEXT_PUBLIC_SITE_URL
+#
+#   ssh ugi-patriarxic 'cd ~/stacks/brioche && docker compose up -d'
+
+services:
+  site:
+    image: ghcr.io/patriarxic/brioche-web:${BRIOCHE_TAG:-latest}
+    container_name: brioche-site
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./brioche.env
+    ports:
+      - "127.0.0.1:8130:3000"
+    volumes:
+      # Images uploaded in the admin. Owned by uid 1000, the user the app runs as.
+      - ./media:/app/apps/web/media
+    # Faces the public internet: no root, no capabilities, no privilege gain.
+    # The root filesystem stays writable because Next writes its page cache next
+    # to the server bundle; that cache is rebuilt from the database after a redeploy.
+    user: "1000:1000"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    tmpfs:
+      - /tmp
+    pids_limit: 256
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/robots.txt').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    labels:
+      managed-by: patriarxis
+      purpose: "briochexanthi.com website and CMS"
+    networks:
+      - edge
+      - internal
+
+  db:
+    image: postgres:17-alpine
+    container_name: brioche-db
+    restart: unless-stopped
+    env_file:
+      - ./brioche.env
+    environment:
+      POSTGRES_USER: brioche
+      POSTGRES_DB: brioche
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U brioche -d brioche"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    labels:
+      managed-by: patriarxis
+      purpose: "database for brioche-site"
+    networks:
+      - internal
+
+networks:
+  edge:
+    external: true
+  internal:
+    name: brioche_internal

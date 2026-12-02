@@ -1,0 +1,358 @@
+/*
+ * Brioche — global styles. Brand colours come from @brioche/brand/tokens.css (imported in the layout);
+ * this file maps them to roles and defines the few shared primitives. Components use CSS Modules.
+ */
+
+:root {
+  /* Roles */
+  --c-ground: var(--brioche-forest);
+  --c-ground-deep: var(--brioche-forest-deep);
+  --c-ground-soft: var(--brioche-forest-soft);
+  --c-sage: var(--brioche-sage);
+  --c-paper: var(--brioche-cream);
+  --c-paper-shade: var(--brioche-cream-shade);
+  --c-ink: var(--brioche-forest); /* text on cream */
+  --c-ink-muted: #4b6a5c; /* secondary text on cream — 5.4:1 */
+  --c-on-ground: var(--brioche-cream); /* text on green */
+  --c-on-ground-muted: rgb(247 238 231 / 0.74);
+  --c-gold-text: var(--brioche-gold-light); /* gold text only on green */
+  --c-line: rgb(41 69 53 / 0.14);
+  --c-line-on-ground: rgb(247 238 231 / 0.16);
+  --gold-gradient: linear-gradient(100deg, #a87619 0%, #dcaa4e 55%, #fcc969 100%);
+  /* lighter half of the brand gradient — green text on it stays above 4.5:1 */
+  --gold-gradient-soft: linear-gradient(100deg, #e0b25a 0%, #fcc969 100%);
+
+  /* Type */
+  --font-sans: var(--font-commissioner), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Rounded display face of the printed buffet menu: headings, titles, item names, buttons. */
+  --font-display: var(--font-zen-maru), var(--font-sans);
+  --fw-display: 700;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --fs-xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --fs-2xl: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+  --fs-display: clamp(2.6rem, 1.4rem + 5.6vw, 6.25rem);
+
+  /* Space & shape */
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --max: 76rem;
+  --radius-sm: 0.75rem;
+  --radius: 1.25rem;
+  --radius-lg: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  --tap: 2.75rem; /* 44px */
+  --header-h: 4rem;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-h: 5rem;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  background: var(--c-ground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  color: var(--c-ink);
+  background: var(--c-paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'kern';
+}
+
+main {
+  flex: 1 0 auto;
+  display: block;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+  padding: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brioche-gold-light);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* On cream, the focus ring is green so it stays visible. */
+.on-paper :focus-visible,
+.on-paper:focus-visible {
+  outline-color: var(--c-ground);
+}
+
+::selection {
+  background: var(--brioche-gold-light);
+  color: var(--brioche-forest-deep);
+}
+
+/* ---------- primitives ---------- */
+
+.container {
+  width: 100%;
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: var(--brioche-gold-light);
+  color: var(--brioche-forest-deep);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Bold, tight, upper-case — the printed menu's headline voice (Zen Maru Gothic). */
+.display {
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  text-transform: uppercase;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  font-size: var(--fs-display);
+  text-wrap: balance;
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-weight: var(--fw-display);
+  text-transform: uppercase;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  font-size: var(--fs-2xl);
+  text-wrap: balance;
+}
+
+/* "• H O M E M A D E •" — the logo's small italic caps with wide tracking. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-variation-settings: 'slnt' -12;
+  line-height: 1.4;
+}
+
+.eyebrow::before,
+.eyebrow::after {
+  content: '';
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.eyebrow::after {
+  margin-left: -0.3em; /* compensate trailing letter-spacing */
+}
+
+.on-ground {
+  background: var(--c-ground);
+  color: var(--c-on-ground);
+}
+
+.on-paper {
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.5rem;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  line-height: 1.1;
+  transition:
+    transform 0.2s var(--ease),
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+
+.btn-gold {
+  background: var(--gold-gradient-soft);
+  color: var(--brioche-forest-deep);
+}
+
+.btn-gold:hover {
+  background: var(--brioche-gold-light);
+}
+
+.btn-outline-light {
+  border-color: rgb(247 238 231 / 0.45);
+  color: var(--c-on-ground);
+}
+
+.btn-outline-light:hover {
+  border-color: var(--c-on-ground);
+  background: rgb(247 238 231 / 0.08);
+}
+
+.btn-green {
+  background: var(--c-ground);
+  color: var(--c-on-ground);
+}
+
+.btn-green:hover {
+  background: var(--c-ground-deep);
+}
+
+.btn-outline-dark {
+  border-color: rgb(41 69 53 / 0.35);
+  color: var(--c-ink);
+}
+
+.btn-outline-dark:hover {
+  border-color: var(--c-ink);
+  background: rgb(41 69 53 / 0.05);
+}
+
+/* ---------- brand graphics (CSS masks so the colour is controllable) ---------- */
+
+.pattern {
+  position: absolute;
+  pointer-events: none;
+  background-color: var(--pattern-color, var(--c-ground-soft));
+  -webkit-mask: url('/brand/pattern-1.svg') 0 0 / var(--pattern-size, 64rem) auto repeat;
+  mask: url('/brand/pattern-1.svg') 0 0 / var(--pattern-size, 64rem) auto repeat;
+}
+
+.blob {
+  position: absolute;
+  pointer-events: none;
+  aspect-ratio: 2000 / 2900;
+  background-color: var(--pattern-color, var(--c-ground-soft));
+  -webkit-mask: url('/brand/pattern-2.svg') center / contain no-repeat;
+  mask: url('/brand/pattern-2.svg') center / contain no-repeat;
+}
+
+.building {
+  aspect-ratio: 2000 / 840;
+  background-color: var(--building-color, var(--c-paper));
+  -webkit-mask: url('/brand/building.svg') center bottom / contain no-repeat;
+  mask: url('/brand/building.svg') center bottom / contain no-repeat;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

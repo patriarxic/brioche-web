@@ -1,35 +1,85 @@
+/*
+ * Footer: one closing section on forest green. The pattern is a quiet tone-on-tone ground that
+ * rises from the bottom edge (as on the printed menus) and fades out before it reaches the top, so
+ * the section reads as one surface, not as bands.
+ *
+ * Contrast on the strongest pattern fill (#2e4f39): gold titles 6.0:1, cream links 10:1, muted cream
+ * (bottom bar, status) 5.1:1. On the plain ground they are higher still.
+ */
 .footer {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   background: var(--c-ground);
   color: var(--c-on-ground);
-  padding-top: clamp(3.5rem, 2rem + 5vw, 6rem);
-  isolation: isolate;
 }
 
+/*
+ * When the page ends on a patterned section (the 404, green on green), a hairline marks the seam so
+ * that section's pattern meets a deliberate edge instead of simply stopping.
+ */
+main:has(> :last-child > [data-pattern]) + .footer {
+  border-top: 1px solid var(--c-line-on-ground);
+}
+
+/* Covers the whole footer, drawn from the bottom edge up; the fade (see the component) runs top to bottom. */
 .pattern {
-  inset: 40% 0 0;
   z-index: -1;
 }
 
-.grid {
-  display: grid;
-  gap: 2.5rem 2rem;
-  grid-template-columns: 1fr 1fr;
+.pattern svg {
+  top: auto;
+  bottom: 0;
 }
 
-.brand {
+.inner {
+  padding-top: clamp(3rem, 2rem + 3vw, 4.5rem);
+}
+
+/* ---------- layout ---------- */
+
+/* Phones: brand, visit, then explore | follow side by side, then order online across the width. */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.25rem 1.5rem;
+}
+
+.brand,
+.visit,
+.order {
   grid-column: 1 / -1;
 }
 
-@media (min-width: 56rem) {
+/* Tablet: brand across the top, the four columns in one row beneath it. */
+@media (min-width: 48rem) {
   .grid {
-    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 2.75rem 2rem;
+  }
+  .visit,
+  .order {
+    grid-column: auto;
+  }
+}
+
+/* Desktop: the brand block takes the first column. */
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(5, auto);
+    gap: 2rem 2.5rem;
   }
   .brand {
     grid-column: auto;
   }
 }
+
+.col {
+  min-width: 0;
+}
+
+/* ---------- brand block ---------- */
 
 .logoLink {
   display: inline-block;
@@ -37,151 +87,148 @@
 }
 
 .logo {
-  width: 12rem;
+  width: 12.5rem;
   height: auto;
 }
 
-.col {
-  min-width: 0;
+.line {
+  margin-top: 1.1rem;
+  max-width: 24ch;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--fs-md);
+  line-height: 1.35;
+  text-wrap: pretty;
 }
 
-.colTitle {
-  margin-bottom: 1rem;
+.status {
+  margin-top: 0.85rem;
+  color: var(--c-on-ground-muted);
+}
+
+@media (min-width: 64rem) {
+  .logo {
+    width: 13.5rem;
+  }
+}
+
+/* ---------- columns ---------- */
+
+.title {
+  margin-bottom: 0.6rem;
   font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.24em;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   font-variation-settings: 'slnt' -12;
   color: var(--c-gold-text);
 }
 
-.orderTitle {
-  margin-top: 1.75rem;
-}
-
-.address {
-  display: grid;
-  gap: 0.6rem;
-  font-style: normal;
-}
-
-.address a,
-.list a,
-.social a {
-  text-decoration: none;
-}
-
-.address a:hover,
-.list a:hover,
-.social a:hover,
-.legal a:hover {
-  text-decoration: underline;
-}
-
-.status {
-  margin-top: 1rem;
-  color: var(--c-on-ground-muted);
+/* Columns size to their content from here on, so a title must not wrap. */
+@media (min-width: 48rem) {
+  .title {
+    letter-spacing: 0.2em;
+    white-space: nowrap;
+  }
 }
 
 .list {
   display: grid;
-  gap: 0.15rem;
+  justify-items: start;
+  font-style: normal;
 }
 
-.list a {
+/* Order online: two short columns on phones, one list elsewhere. */
+.orderList {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .orderList {
+    grid-template-columns: none;
+  }
+}
+
+/* ---------- links: one style everywhere ---------- */
+
+.link {
   display: inline-flex;
   align-items: center;
-  min-height: 2.25rem;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  padding-block: 0.3rem;
+  line-height: 1.4;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition:
+    color 0.2s var(--ease),
+    text-decoration-color 0.2s var(--ease);
 }
 
-.social {
-  display: grid;
-  gap: 0.15rem;
+.link:hover {
+  color: var(--c-gold-text);
+  text-decoration-color: currentColor;
 }
 
-.social a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 2.5rem;
+.link:focus-visible {
+  outline-offset: 2px;
 }
 
-.delivery {
+.icon {
+  flex: none;
+  opacity: 0.9;
+}
+
+.arrow {
+  flex: none;
+  opacity: 0.6;
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+
+.link:hover .arrow {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
+/* Mouse-sized rows on wide screens; phones and tablets keep the 44px tap height. */
+@media (min-width: 64rem) and (pointer: fine) {
+  .link {
+    min-height: 2.25rem;
+  }
+}
+
+/* ---------- bottom bar ---------- */
+
+.bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.delivery a {
-  display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  min-height: 2.5rem;
-  padding: 0.35rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid var(--c-line-on-ground);
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  margin-top: clamp(2.5rem, 1.75rem + 2vw, 3.5rem);
+  padding-block: 0.75rem 1rem;
+  border-top: 1px solid var(--c-line-on-ground);
   font-size: var(--fs-sm);
-  font-weight: 600;
-  text-decoration: none;
-  transition: border-color 0.2s var(--ease);
+  color: var(--c-on-ground-muted);
 }
 
-.delivery a:hover {
-  border-color: var(--c-on-ground);
-}
-
-/*
- * The shopfront again, as a quiet tone-on-tone sign-off: the home hero owns the big cream-and-gold
- * version, so here it is smaller and in sage, standing on the cream strip.
- */
-.scene {
-  margin-top: clamp(3rem, 2rem + 4vw, 5rem);
-  padding-inline: var(--gutter);
-  display: flex;
-  justify-content: center;
-}
-
-.building {
-  --building-color: var(--c-sage);
-  width: min(100%, 40rem);
-  margin-bottom: -1px;
+.bar p {
+  padding-block: 0.5rem;
 }
 
 .legal {
-  background: var(--c-paper);
-  color: var(--c-ink);
-  font-size: var(--fs-sm);
-}
-
-.legalInner {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.25rem 1.5rem;
-  padding-block: 0.75rem 1.25rem;
+  gap: 0 1.5rem;
 }
 
-.legalNav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.25rem;
-}
-
-.legal a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.legal :focus-visible {
-  outline-color: var(--c-ground);
-}
-
-@media (max-width: 55.99rem) {
-  .grid > .col:last-child {
-    grid-column: 1 / -1;
-  }
+.legal .link:hover {
+  color: var(--c-on-ground);
 }
